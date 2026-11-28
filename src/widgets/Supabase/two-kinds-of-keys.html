@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two kinds of keys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  :root { --ground:#F5F6FA; --ink:#151933; --soft:#4A5170; --muted:#5D6482; --rule:#DFE3EE;
+          --build:#3355D6; --build-tint:#EEF2FF; --build-deep:#1C2A6E; --build-text:#2442B8;
+          --run:#178055; --run-tint:#E8F6EF; --run-deep:#0E4A33; --run-text:#126B46;
+          --warn:#B4441A; --warn-tint:#FDEEE6; --warn-text:#9A3412; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 32px; display: flex; flex-direction: column; gap: 24px; }
+  header.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 24px; }
+  .eyebrow { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--build); }
+  h1 { margin: 0 0 8px; font-family: "Space Grotesk", Inter, sans-serif; font-size: 34px; line-height: 1.08; letter-spacing: -.02em; }
+  .sub { margin: 0; font-size: 16px; line-height: 1.45; color: var(--soft); max-width: 44rem; }
+  .pill-btn { font: inherit; font-weight: 600; font-size: 13px; color: var(--ink); background: #fff; border: 1px solid var(--rule);
+              border-radius: 999px; padding: 8px 16px; min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .pill-btn:hover { border-color: #B9C1D6; }
+  .pill-btn:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--build); outline-offset: 3px; }
+  .link { flex: 0 0 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #8A90A8; }
+  .link span { font-size: 11px; font-weight: 600; letter-spacing: .03em; color: var(--muted); text-align: center; }
+  .link svg { width: 36px; height: auto; }
+  .oneline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 14px 18px; border-radius: 14px; background: #fff; border: 1px solid var(--rule); }
+  .oneline b { font-family: "Space Grotesk", sans-serif; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--build); }
+  .oneline p { margin: 0; font-size: 15px; color: #2A2F4A; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; }
+  .chip.build { background: var(--build-tint); color: var(--build-text); }
+  .chip.run { background: var(--run-tint); color: var(--run-text); }
+  .chip.warn { background: var(--warn-tint); color: var(--warn-text); }
+  code { font-family: Consolas, ui-monospace, monospace; font-size: 13px; background: var(--ground); padding: 2px 6px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  .keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .key { background: #fff; border: 1px solid var(--rule); border-radius: 18px; overflow: hidden;
+         box-shadow: 0 1px 2px rgba(21,25,51,.04), 0 8px 22px rgba(21,25,51,.06); }
+  .key .band { padding: 20px 22px; display: flex; align-items: center; gap: 16px; }
+  .key .ic { width: 52px; height: 52px; border-radius: 15px; background: #fff; display: flex; align-items: center; justify-content: center;
+             box-shadow: 0 4px 12px rgba(21,25,51,.10); flex: 0 0 auto; }
+  .key h2 { margin: 0 0 6px; font-family: "Space Grotesk", sans-serif; font-size: 24px; line-height: 1.1; }
+  .key .rows { padding: 6px 22px 20px; }
+  .key .r { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--rule); }
+  .key .r:first-child { border-top: 0; }
+  .key .lab { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+  .key .val { margin: 0; font-size: 16px; line-height: 1.45; color: #2A2F4A; }
+  .pub .band { background: var(--run-tint); } .pub .ic { color: var(--run); }
+  .sec .band { background: var(--warn-tint); } .sec .ic { color: var(--warn); }
+  .sec { border: 2px solid #E8B79E; }
+  .key .band .chip { background: #fff; }
+  @media (max-width: 760px) { .keys { grid-template-columns: 1fr; } .key .r { grid-template-columns: 1fr; gap: 4px; } }
+</style>
+</head>
+<body>
+<main class="wrap"><header class="top"><div><p class="eyebrow">The central safety rule</p><h1>Two kinds of keys</h1><p class="sub">Every Supabase project comes with two keys. Knowing which one goes where keeps your app safe.</p></div></header><div class="keys"><section class="key pub"><div class="band"><span class="ic"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"></circle><path d="m10.8 12.2 8.7-8.7"></path><path d="m16 6 2.5 2.5"></path><path d="m18.5 3.5 2 2"></path></svg></span><div><h2>Publishable key</h2><span class="chip run">Safe to be public</span></div></div><div class="rows"><div class="r"><span class="lab">Looks like</span><p class="val"><code>sb_publishable_...</code></p></div><div class="r"><span class="lab">Where it goes</span><p class="val">In your web page. It&#x27;s safe to be public.</p></div><div class="r"><span class="lab">What it can do</span><p class="val">Only what your RLS rules allow</p></div></div></section><section class="key sec"><div class="band"><span class="ic"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path><path d="M12 14.5v2.5"></path></svg></span><div><h2>Secret key</h2><span class="chip warn">Server only</span></div></div><div class="rows"><div class="r"><span class="lab">Looks like</span><p class="val"><code>sb_secret_...</code></p></div><div class="r"><span class="lab">Where it goes</span><p class="val">Only on a server. Never in a web page.</p></div><div class="r"><span class="lab">What it can do</span><p class="val">Anything. It skips RLS completely.</p></div></div></section></div><div class="oneline"><b>Remember</b><p>If a key is in the frontend, anyone can find it. Only the publishable key belongs there.</p></div></main>
+</body>
+</html>

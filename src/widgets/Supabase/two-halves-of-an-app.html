@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every app has two halves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  :root { --ground:#F5F6FA; --ink:#151933; --soft:#4A5170; --muted:#5D6482; --rule:#DFE3EE;
+          --build:#3355D6; --build-tint:#EEF2FF; --build-deep:#1C2A6E; --build-text:#2442B8;
+          --run:#178055; --run-tint:#E8F6EF; --run-deep:#0E4A33; --run-text:#126B46;
+          --warn:#B4441A; --warn-tint:#FDEEE6; --warn-text:#9A3412; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 32px; display: flex; flex-direction: column; gap: 24px; }
+  header.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 24px; }
+  .eyebrow { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--build); }
+  h1 { margin: 0 0 8px; font-family: "Space Grotesk", Inter, sans-serif; font-size: 34px; line-height: 1.08; letter-spacing: -.02em; }
+  .sub { margin: 0; font-size: 16px; line-height: 1.45; color: var(--soft); max-width: 44rem; }
+  .pill-btn { font: inherit; font-weight: 600; font-size: 13px; color: var(--ink); background: #fff; border: 1px solid var(--rule);
+              border-radius: 999px; padding: 8px 16px; min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .pill-btn:hover { border-color: #B9C1D6; }
+  .pill-btn:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--build); outline-offset: 3px; }
+  .link { flex: 0 0 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #8A90A8; }
+  .link span { font-size: 11px; font-weight: 600; letter-spacing: .03em; color: var(--muted); text-align: center; }
+  .link svg { width: 36px; height: auto; }
+  .oneline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 14px 18px; border-radius: 14px; background: #fff; border: 1px solid var(--rule); }
+  .oneline b { font-family: "Space Grotesk", sans-serif; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--build); }
+  .oneline p { margin: 0; font-size: 15px; color: #2A2F4A; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; }
+  .chip.build { background: var(--build-tint); color: var(--build-text); }
+  .chip.run { background: var(--run-tint); color: var(--run-text); }
+  .chip.warn { background: var(--warn-tint); color: var(--warn-text); }
+  code { font-family: Consolas, ui-monospace, monospace; font-size: 13px; background: var(--ground); padding: 2px 6px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  .seg { display: inline-flex; background: #fff; border: 1px solid var(--rule); border-radius: 999px; padding: 4px; gap: 4px; }
+  .seg button { font: inherit; font-size: 13px; font-weight: 600; border: 0; background: transparent; color: var(--muted);
+                border-radius: 999px; padding: 8px 16px; min-height: 40px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .row { display: flex; align-items: stretch; }
+  .part { flex: 1 1 0; min-width: 0; background: #fff; border: 1px solid var(--rule); border-radius: 18px; overflow: hidden;
+          box-shadow: 0 1px 2px rgba(21,25,51,.04), 0 8px 22px rgba(21,25,51,.06); display: flex; flex-direction: column; }
+  .part.mid { flex: .82 1 0; }
+  .part .band { padding: 18px 18px 16px; display: flex; align-items: center; gap: 14px; }
+  .part .ic { width: 48px; height: 48px; border-radius: 14px; background: #fff; display: flex; align-items: center; justify-content: center;
+              box-shadow: 0 4px 12px rgba(21,25,51,.10); flex: 0 0 auto; }
+  .part h2 { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: 22px; line-height: 1.1; }
+  .part .role { margin: 3px 0 0; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .part .body { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+  .part .lab { font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .part .txt { margin: 0; font-size: 15.5px; line-height: 1.45; color: #2A2F4A; }
+  .fe .band { background: var(--build-tint); } .fe .ic { color: var(--build); }
+  .api .band { background: #F1F2F7; } .api .ic { color: #3B4262; }
+  .be .band { background: var(--run-tint); } .be .ic { color: var(--run); }
+  .view-insta .r, .view-rest .i { display: none; }
+  .show-all .r, .show-all .i { display: flex; }
+  @media (max-width: 760px) {
+    .row { flex-direction: column; }
+    .part, .part.mid { flex: 0 0 auto; }
+    .link { flex: 0 0 auto; flex-direction: row; gap: 10px; padding: 8px 0; }
+    .link svg { transform: rotate(90deg); width: 30px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap"><header class="top"><div><p class="eyebrow">Frontend and backend</p><h1>Every app has two halves</h1><p class="sub">Pick a comparison to see how the pieces work together.</p></div><div class="seg" role="group" aria-label="Choose a comparison"><button type="button" data-view="rest" aria-pressed="true">At a restaurant</button><button type="button" data-view="insta" aria-pressed="false">On Instagram</button></div></header><div class="stage view-rest" id="stage" aria-live="polite"><div class="row"><section class="part fe"><div class="band"><span class="ic"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg></span><div><h2>Frontend</h2><p class="role">What people see and touch</p></div></div><div class="body r"><span class="lab">At a restaurant</span><p class="txt">The dining room and menu: everything you see and touch</p></div><div class="body i"><span class="lab">On Instagram</span><p class="txt">The app on your phone: your feed, the like button, the comment box</p></div></section><div class="link" aria-hidden="true"><svg aria-hidden="true" width="44" height="26" viewBox="0 0 44 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h38"></path><path d="m34 2 6 5-6 5"></path><path d="M42 19H4"></path><path d="m10 14-6 5 6 5"></path></svg></div><section class="part api mid"><div class="band"><span class="ic"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13"></path><path d="m14 4.5 3.5 3.5-3.5 3.5"></path><path d="M20 16H7"></path><path d="m10 12.5-3.5 3.5 3.5 3.5"></path></svg></span><div><h2>API</h2><p class="role">The messenger in between</p></div></div><div class="body r"><span class="lab">At a restaurant</span><p class="txt">The waiter who takes your order to the kitchen and brings back your food</p></div><div class="body i"><span class="lab">On Instagram</span><p class="txt">The messages your phone sends when you post, like, or refresh</p></div></section><div class="link" aria-hidden="true"><svg aria-hidden="true" width="44" height="26" viewBox="0 0 44 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h38"></path><path d="m34 2 6 5-6 5"></path><path d="M42 19H4"></path><path d="m10 14-6 5 6 5"></path></svg></div><section class="part be"><div class="band"><span class="ic"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"></ellipse><path d="M4.5 5.5v6.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V5.5"></path><path d="M4.5 12v6.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V12"></path></svg></span><div><h2>Backend</h2><p class="role">Where data and rules live</p></div></div><div class="body r"><span class="lab">At a restaurant</span><p class="txt">The kitchen and pantry: where food is kept and orders are made, out of sight</p></div><div class="body i"><span class="lab">On Instagram</span><p class="txt">Instagram&#x27;s computers: your photos, your followers, and who can see a private account</p></div></section></div></div><div class="oneline"><b>The key idea</b><p>People only touch the frontend, so the important rules live in the backend.</p></div></main>
+<script>
+  const stage = document.getElementById('stage');
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    stage.className = 'stage view-' + b.dataset.view;
+  }));</script>
+</body>
+</html>
