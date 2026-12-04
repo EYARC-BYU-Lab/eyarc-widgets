@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EYARC · Music App Architecture</title>
+  <style>
+    :root{
+      --ink:#2e2a3b;
+      --ink-2:#4d4a59;
+      --muted:#7f7a8c;
+      --soft-text:#9d98aa;
+      --paper:#fffdf7;
+      --panel:#ffffff;
+      --page:#f5f2e9;
+      --line:#e8e2d2;
+      --line-strong:#ddd3bc;
+      --ey-yellow:#ffe600;
+      --ey-yellow-soft:#fff7b8;
+      --ey-yellow-wash:#fffbe2;
+      --success:#2f8f5b;
+      --success-soft:#edf8f1;
+      --danger:#b5504d;
+      --danger-soft:#fff4f1;
+      --shadow:0 18px 48px rgba(47,42,59,.09);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      font-size:14px;
+      color:var(--ink);
+      background:var(--page);
+    }
+    *{box-sizing:border-box}
+    body{margin:0}
+    button{font:inherit;cursor:pointer}
+    button:focus-visible, summary:focus-visible{
+      outline:3px solid rgba(255,230,0,.65);
+      outline-offset:2px;
+    }
+    .wrap{max-width:980px;margin:30px auto;padding:0 20px}
+    .internal{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .internal-label{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--soft-text);text-transform:uppercase}
+    .stages{display:flex;gap:5px;padding:4px;border:1px solid var(--line);background:rgba(255,255,255,.55);border-radius:10px;backdrop-filter:blur(6px)}
+    .stage{border:0;background:transparent;color:#8f899f;padding:8px 12px;border-radius:7px;font-size:11px;font-weight:700}
+    .stage.selected{background:#fff;box-shadow:0 2px 8px rgba(47,42,59,.08);color:var(--ink)}
+
+    .frame{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+    .top{padding:24px 28px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+    .eyebrow{font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#8c8698}
+    .heading{margin:7px 0 5px;font-size:24px;letter-spacing:-.6px;color:var(--ink)}
+    .subtitle{font-size:12px;line-height:1.55;color:var(--muted);max-width:520px}
+    .mark{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:linear-gradient(145deg,var(--ey-yellow),#fff7ae);border:1px solid #f2e27d;color:#443f00;font-size:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+
+    .tabrow{display:flex;gap:30px;border-bottom:1px solid #efe8d8;padding:0 28px;margin-top:22px}
+    .tab{display:flex;align-items:center;gap:9px;border:0;background:none;color:#8e8898;border-bottom:2px solid transparent;padding:14px 0 15px;margin-bottom:-1px;font-size:13px;font-weight:800;transition:.18s}
+    .tab.active{color:var(--ink);border-color:var(--ey-yellow)}
+    .tab.locked{opacity:.42;filter:blur(.85px);cursor:not-allowed}
+    .tab .tiny{font-size:11px;opacity:.72}
+
+    .body{padding:24px 28px 28px;min-height:480px;background:linear-gradient(180deg,#fff,#fffefb)}
+    .section-title{font-size:12px;font-weight:800;color:var(--ink);letter-spacing:.18px}
+    .section-desc{font-size:12px;line-height:1.58;color:var(--muted);margin:6px 0 18px}
+
+    .music{border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+    .music-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;background:linear-gradient(180deg,#fffef8,#fbf8ef);border-bottom:1px solid #efe8d8}
+    .playlist-title{display:flex;align-items:center;gap:12px}
+    .cover{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#2f2a3a,#4d465d);color:var(--ey-yellow);font-size:23px}
+    .playname{font-weight:800;font-size:16px;letter-spacing:-.25px;color:var(--ink)}
+    .playmeta{font-size:11px;color:var(--soft-text);margin-top:4px}
+
+    .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.18s}
+    .btn:hover{background:#23202e;border-color:#23202e}
+    .btn.secondary{background:#fff;color:var(--ink);border-color:var(--line-strong)}
+    .btn.secondary:hover{background:#fcfaf2}
+    .btn.gold{background:var(--ey-yellow);color:#312d00;border-color:#f0dc54}
+    .btn.gold:hover{background:#ffe131;border-color:#ebd43a}
+    .btn:disabled{opacity:.58;cursor:not-allowed}
+
+    .empty{min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+    .empty-icon{width:48px;height:48px;border-radius:14px;background:#f6f1e5;color:#968f77;display:grid;place-items:center;font-size:22px;margin-bottom:13px}
+    .empty-title{font-size:14px;font-weight:800;color:#595368}
+    .empty-note{font-size:12px;color:#9891a2;margin-top:5px;max-width:310px;line-height:1.6}
+
+    .notice{display:flex;gap:10px;align-items:flex-start;border:1px solid #f0d1cf;background:var(--danger-soft);border-radius:10px;margin:15px 17px;padding:12px 13px;color:var(--danger)}
+    .notice strong{font-size:12px}
+    .notice p{margin:4px 0 0;font-size:11px;line-height:1.5;color:#966d6a}
+
+    .songrow{display:grid;grid-template-columns:24px minmax(0,1.7fr) minmax(0,1fr) 65px;gap:12px;align-items:center;padding:11px 20px;border-bottom:1px solid #f2eee4;font-size:12px;opacity:0;transform:translateY(6px);animation:fadeSong .35s ease forwards}
+    .songrow:last-child{border-bottom:0}
+    .songrow .num{color:#aba4b5}
+    .songrow strong{font-weight:750}
+    .songrow small{display:block;margin-top:3px;font-size:10px;color:#908999}
+    .songrow .genre{color:#6e687a}
+    .songrow .duration{text-align:right;color:#8d8697;font-variant-numeric:tabular-nums}
+    @keyframes fadeSong{to{opacity:1;transform:none}}
+
+    .hint{margin-top:16px;color:#686173;background:var(--ey-yellow-wash);border:1px solid #f2ebba;padding:12px 14px;border-radius:10px;font-size:11px;line-height:1.65}
+
+    .database-head,.api-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+    .tag{display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;font-size:10px;font-weight:800;background:var(--success-soft);color:var(--success)}
+    .tag.gray{background:#f4f1e9;color:#7c7588}
+    .status{font-size:11px;color:var(--muted)}
+
+    .table-shell{border:1px solid var(--line);border-radius:12px;overflow-x:auto;background:#fff}
+    table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+    th{background:#fbf8f1;padding:12px 14px;font-size:10px;text-transform:uppercase;letter-spacing:.55px;color:#8d8596}
+    td{padding:12px 14px;font-size:12px;border-top:1px solid #f0ebe0;color:#4f495f}
+    td:first-child{font-variant-numeric:tabular-nums;color:#938da0}
+    .dbempty{text-align:center;padding:42px 12px;color:#9992a2;font-size:12px}
+
+    .sqlbox,.codebox{background:#302b3c;border-radius:12px;color:#f0ecf7;overflow:hidden;margin-top:16px}
+    .codecap{background:#3c364a;padding:11px 15px;font-size:10px;color:#c5bfce;letter-spacing:.4px;display:flex;justify-content:space-between}
+    .code{padding:16px 18px;font:12px/1.85 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+    .kw{color:#ffe87d}
+    .str{color:#b9efcd}
+
+    .api-shell{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);gap:18px;align-items:start}
+    .flow-card,.preview-card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fff,#fffdf8)}
+    .flow-card{padding:18px}
+    .preview-card{padding:16px}
+    .journey-banner{display:inline-flex;align-items:center;gap:8px;background:var(--ey-yellow-wash);border:1px solid #f1eaa9;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:800;color:#5a5430;margin-bottom:14px}
+    .journey-title{font-size:18px;font-weight:800;letter-spacing:-.35px;color:var(--ink);margin-bottom:5px}
+    .journey-sub{font-size:12px;line-height:1.58;color:var(--muted);margin-bottom:18px}
+
+    .visual-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:center}
+    .flow-node{position:relative;border:1px solid var(--line);border-radius:16px;background:#fff;padding:14px 12px;min-height:138px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;transition:.3s}
+    .flow-node .node-icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:21px;background:#f7f2e6;color:#635d43;margin-bottom:10px}
+    .flow-node .node-label{font-size:13px;font-weight:800;color:var(--ink)}
+    .flow-node .node-copy{margin-top:6px;font-size:11px;line-height:1.45;color:#8b8594}
+    .flow-node .node-pill{margin-top:8px;font-size:10px;font-weight:800;padding:4px 8px;border-radius:999px;background:#f5f2eb;color:#8b8395}
+    .flow-node.active{border-color:#e7d654;background:#fffdf1;box-shadow:0 0 0 3px rgba(255,230,0,.22);transform:translateY(-1px)}
+    .flow-node.done{border-color:#cce7d7;background:#fbfffc}
+    .flow-node.active .node-icon{background:linear-gradient(145deg,var(--ey-yellow),#fff3a2);color:#4b4300}
+    .flow-node.done .node-icon{background:#edf8f1;color:var(--success)}
+
+    .flow-connector{height:3px;border-radius:999px;background:#ece6d8;position:relative;overflow:hidden}
+    .flow-connector::after{content:"";position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--ey-yellow),#f1dd5a);transition:width .5s ease}
+    .flow-connector.active::after,.flow-connector.done::after{width:100%}
+
+    .visual-grid{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr);align-items:center;gap:0}
+
+    .journey-copy{margin-top:18px;border:1px solid #efe7d4;background:#fbf8f0;border-radius:14px;padding:14px 15px}
+    .journey-step-kicker{font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:#a097aa;margin-bottom:4px}
+    .journey-step-title{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:5px}
+    .journey-step-text{font-size:12px;line-height:1.6;color:var(--muted)}
+
+    .journey-actions{margin-top:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+    .preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+    .preview-title{font-size:12px;font-weight:800;color:var(--ink)}
+    .preview-sub{font-size:11px;color:var(--soft-text)}
+    .screen-frame{border:1px solid var(--line);background:#fff;border-radius:14px;overflow:hidden}
+    .screen-topbar{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#fcfaf4;border-bottom:1px solid #efe8d8}
+    .screen-dots{display:flex;gap:5px}
+    .screen-dots span{width:7px;height:7px;border-radius:999px;background:#ddd5c4}
+    .screen-title{font-size:10px;font-weight:800;color:#8e8797;text-transform:uppercase;letter-spacing:.7px}
+    .screen-body{padding:12px;min-height:244px;background:linear-gradient(180deg,#fff,#fffefb)}
+    .mini-state{padding:18px 12px;text-align:center;border:1px dashed #ece4d1;border-radius:12px;color:#9a93a4;font-size:11px;background:#fffcf4}
+    .mini-row{display:grid;grid-template-columns:18px minmax(0,1fr) 42px;gap:8px;padding:9px 0;border-bottom:1px solid #f4f0e6;font-size:11px;opacity:.25;transition:.25s}
+    .mini-row:last-child{border-bottom:0}
+    .mini-row.on{opacity:1}
+    .mini-row strong{display:block;font-size:11px;color:#464052}
+    .mini-row small{display:block;color:#8e8797;margin-top:2px}
+    .mini-row .n{color:#a9a2b2}
+    .mini-row .t{font-variant-numeric:tabular-nums;color:#8c8596;text-align:right}
+
+    .details{margin-top:16px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .details summary{padding:14px;background:#fcfaf4;cursor:pointer;font-size:12px;font-weight:800;color:#5d576a}
+    .details .codebox{margin:0;border-radius:0}
+
+    .bottom{padding:14px 28px;background:#fbfaf6;border-top:1px solid #eee7d9;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .bottom span{font-size:11px;color:#8c8696}
+    .bottom strong{color:#635d71}
+    .hidden{display:none !important}
+
+    @media (max-width:860px){
+      .api-shell{grid-template-columns:1fr}
+    }
+    @media (max-width:740px){
+      .visual-grid{grid-template-columns:1fr;gap:10px}
+      .flow-connector{height:28px;width:3px;justify-self:center}
+      .flow-connector::after{width:100%;height:0;transition:height .45s ease}
+      .flow-connector.active::after,.flow-connector.done::after{height:100%}
+    }
+    @media (max-width:580px){
+      .wrap{margin:12px auto;padding:0 10px}
+      .top{padding:18px 17px 0}
+      .tabrow{padding:0 17px;gap:22px}
+      .body{padding:20px 15px}
+      .heading{font-size:20px}
+      .music-header{padding:14px}
+      .songrow{grid-template-columns:16px minmax(0,1fr) 56px;gap:8px;padding:12px}
+      .songrow .genre{display:none}
+      .bottom{padding:12px 15px;flex-direction:column;align-items:flex-start}
+    }
+
+    /* Database insert feedback */
+    .db-reveal{animation:dbReveal .55s ease both}
+    @keyframes dbReveal{from{opacity:0;transform:translateY(5px);background:#fff7b8}to{opacity:1;transform:none;background:transparent}}
+    .query-running{animation:retryPulse .8s ease infinite}
+    #dbCount{transition:background .3s,color .3s}
+    /* Motion and simplified architecture diagram */
+    .tabrow{position:relative;gap:30px}
+    .tab{border-bottom-color:transparent!important}
+    .tabrow::after{content:"";position:absolute;bottom:-1px;left:var(--indicator-x,28px);width:var(--indicator-width,80px);height:3px;background:var(--ey-yellow);border-radius:3px 3px 0 0;transition:left .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+    .panel-enter{animation:panelEnter .38s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes panelEnter{from{opacity:0;transform:translateX(var(--slide-in,18px))}to{opacity:1;transform:translateX(0)}}
+    .fresh-error{animation:errorArrival .56s ease-out both}
+    @keyframes errorArrival{0%{opacity:0;transform:translateY(-7px);box-shadow:0 0 0 0 #b5504d55}35%{opacity:1;transform:translateY(0);box-shadow:0 0 0 5px #b5504d22}100%{opacity:1;transform:none;box-shadow:0 0 0 0 transparent}}
+    .attempt{font-size:10px;font-weight:600;margin-left:8px;color:#966d6a}
+    .retrying{animation:retryPulse .42s ease both}
+    @keyframes retryPulse{50%{opacity:.6;transform:scale(.97)}}
+    .api-shell{display:block}
+    .flow-card{padding:24px}
+    .visual-grid{grid-template-columns:minmax(0,1fr) minmax(54px,.7fr) minmax(0,1fr) minmax(54px,.7fr) minmax(0,1fr);gap:12px;align-items:center;margin:24px 0 26px}
+    .flow-node{min-height:144px;justify-content:center;padding:16px 8px}
+    .flow-node.active{background:#fffdf0;border-color:#e6d648;box-shadow:0 0 0 3px #ffe60022;transform:none}
+    .arrow-pair{display:flex;flex-direction:column;gap:12px;min-width:0}
+    .direction-arrow{color:#a7a1ae;text-align:center;transition:color .25s;position:relative}
+    .direction-arrow svg{width:100%;display:block;overflow:visible;height:24px;fill:none;stroke:#d4cfd4;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    .arrow-label{font-size:10px;font-weight:750;display:block;letter-spacing:.15px}
+    .arrow-energy{opacity:0;stroke:#e1c600;stroke-width:3.7;stroke-dasharray:12 7;stroke-dashoffset:0}
+    .direction-arrow.active{color:#625600}
+    .direction-arrow.active svg{stroke:#e2c900;filter:drop-shadow(0 0 3px #ffe60070)}
+    .direction-arrow.active .arrow-energy{opacity:1;stroke:#8c7600;animation:arrowTravel 1.15s linear infinite}
+    @keyframes arrowTravel{to{stroke-dashoffset:-38}}
+    .journey-copy{min-height:118px;border-left:4px solid var(--ey-yellow);background:#faf8f2}
+    .narration-enter{animation:narrationEnter .35s ease both}
+    @keyframes narrationEnter{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+    @media(max-width:580px){.flow-card{padding:14px}.visual-grid{gap:5px;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr)}.flow-node{min-height:100px;padding:8px 3px}.flow-node .node-icon{width:32px;height:32px;font-size:17px;margin-bottom:7px}.flow-node .node-label{font-size:10px;overflow-wrap:anywhere}.flow-node .node-copy{display:none}.arrow-label{font-size:8px}.arrow-pair{gap:4px}.direction-arrow svg{height:17px}.journey-copy{min-height:140px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.songrow{opacity:1;transform:none}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <nav class="internal" aria-label="Internal stage preview">
+      <span class="internal-label">Internal preview · stage</span>
+      <div class="stages">
+        <button class="stage selected" data-stage="1">01 · Frontend</button>
+        <button class="stage" data-stage="2">02 · Database</button>
+        <button class="stage" data-stage="3">03 · Connected</button>
+      </div>
+    </nav>
+
+    <section class="frame" aria-label="Music app architecture interactive demonstration">
+      <header class="top">
+        <div>
+          <div class="eyebrow">Interactive app architecture</div>
+          <h1 class="heading">Behind the playlist</h1>
+          <div class="subtitle">Explore how a music app comes together, one layer at a time — from what the user sees, to how the app asks for data, to where the songs are stored.</div>
+        </div>
+        <div class="mark" aria-hidden="true">♫</div>
+      </header>
+
+      <nav class="tabrow" aria-label="Application components">
+        <button class="tab active" data-tab="frontend"><span class="tiny">◫</span> Frontend</button>
+        <button class="tab locked" data-tab="api" disabled><span class="tiny">⇄</span> API</button>
+        <button class="tab locked" data-tab="database" disabled><span class="tiny">▤</span> Database</button>
+      </nav>
+
+      <div class="body">
+        <section id="frontend">
+          <div class="section-title">What the listener sees</div>
+          <p class="section-desc">The frontend is the visible part of the app — the playlist, the button, and the space where songs will appear.</p>
+
+          <div class="music">
+            <div class="music-header">
+              <div class="playlist-title">
+                <div class="cover">♫</div>
+                <div>
+                  <div class="playname">The Everyday Mix</div>
+                  <div class="playmeta"><span id="songCount">0 songs</span> · Your playlist</div>
+                </div>
+              </div>
+              <button class="btn gold" id="loadBtn">↻ &nbsp; Load songs</button>
+            </div>
+
+            <div id="playlist">
+              <div class="empty">
+                <div class="empty-icon">♫</div>
+                <div class="empty-title">Your playlist is waiting</div>
+                <div class="empty-note">Click “Load songs” to retrieve the tracks.</div>
+              </div>
+            </div>
+
+            <div class="notice hidden" id="error" role="alert">
+              <span>⚠</span>
+              <div>
+                <strong>Unable to load songs</strong> <span id="errorAttempt" class="attempt"></span>
+                <p id="errorText">The frontend cannot retrieve song data yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="hint" id="frontendHint">The interface is ready, but there’s nothing connecting it to the song data yet.</div>
+        </section>
+
+        <section id="database" hidden>
+          <div class="database-head">
+            <div>
+              <div class="section-title">Stored song records</div>
+              <div class="section-desc" style="margin-bottom:0">The database keeps the information for each song in a structured table.</div>
+            </div>
+            <span class="tag gray" id="dbCount">0 records</span>
+          </div>
+
+          <div class="table-shell">
+            <table>
+              <thead>
+                <tr><th>id</th><th>song_title</th><th>artist</th><th>genre</th><th>duration</th></tr>
+              </thead>
+              <tbody id="dbRows">
+                <tr><td class="dbempty" colspan="5">No records found in the songs table.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sqlbox">
+            <div class="codecap"><span>SQL · add_songs.sql</span><span>Ready to run</span></div>
+            <div class="code"><span class="kw">INSERT INTO</span> songs (song_title, artist, genre, duration)
+<span class="kw">VALUES</span>
+  (<span class="str">'Mr. Brightside'</span>, <span class="str">'The Killers'</span>, <span class="str">'Rock'</span>, <span class="str">'3:42'</span>),
+  (<span class="str">'Shake It Off'</span>, <span class="str">'Taylor Swift'</span>, <span class="str">'Pop'</span>, <span class="str">'3:39'</span>),
+  <span style="color:#b9b2c3">-- plus four more songs</span>;</div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:12px;margin-top:13px;flex-wrap:wrap">
+            <button class="btn" id="insertBtn">▷ &nbsp; Run SQL query</button>
+            <span id="sqlFeedback" class="status">Insert the six songs into the database.</span>
+          </div>
+
+          <div class="hint" id="dbHint">Stored data does not automatically appear in the frontend. The app still needs a way to request it.</div>
+        </section>
+
+        <section id="api" hidden>
+          <div class="api-head">
+            <div>
+              <div class="section-title">How the app gets the songs</div>
+              <div class="section-desc" style="margin-bottom:0">The API is the messenger in the middle. It takes the request from the frontend, talks to the database, and brings the song data back.</div>
+            </div>
+            <span class="tag">Connected</span>
+          </div>
+
+          <div class="api-shell">
+            <div class="flow-card">
+              <div class="journey-banner">● Visual request walkthrough</div>
+              <div class="journey-title">Follow the song request</div>
+              <div class="journey-sub">Follow the highlighted arrows as the request travels to the database and the song data returns.</div>
+
+              <div class="visual-grid" aria-label="Frontend, API and database request and response paths"><div class="flow-node" data-flow-node="1"><div class="node-icon">◫</div><div class="node-label">Frontend</div><div class="node-copy">Displays the playlist</div></div><div class="arrow-pair"><div class="direction-arrow out" data-flow-connector="1"><span class="arrow-label">Request</span><svg viewBox="0 0 100 24" aria-hidden="true"><path d="M5 12 H91 M82 3 L91 12 L82 21"/><path class="arrow-energy" d="M5 12 H91 M82 3 L91 12 L82 21"/></svg></div><div class="direction-arrow back" data-flow-connector="4"><span class="arrow-label">Response</span><svg viewBox="0 0 100 24" aria-hidden="true"><path d="M95 12 H9 M18 3 L9 12 L18 21"/><path class="arrow-energy" d="M95 12 H9 M18 3 L9 12 L18 21"/></svg></div></div><div class="flow-node" data-flow-node="2"><div class="node-icon">⇄</div><div class="node-label">API</div><div class="node-copy">Handles requests</div></div><div class="arrow-pair"><div class="direction-arrow out" data-flow-connector="2"><span class="arrow-label">Request</span><svg viewBox="0 0 100 24" aria-hidden="true"><path d="M5 12 H91 M82 3 L91 12 L82 21"/><path class="arrow-energy" d="M5 12 H91 M82 3 L91 12 L82 21"/></svg></div><div class="direction-arrow back" data-flow-connector="3"><span class="arrow-label">Response</span><svg viewBox="0 0 100 24" aria-hidden="true"><path d="M95 12 H9 M18 3 L9 12 L18 21"/><path class="arrow-energy" d="M95 12 H9 M18 3 L9 12 L18 21"/></svg></div></div><div class="flow-node" data-flow-node="3"><div class="node-icon">▤</div><div class="node-label">Database</div><div class="node-copy">Stores the songs</div></div></div>
+
+              <div class="journey-copy">
+                <div class="journey-step-kicker" id="journeyKicker">Ready</div>
+                <div class="journey-step-title" id="journeyTitle">Start the walkthrough</div>
+                <div class="journey-step-text" id="journeyText">Press the button below to watch the app ask for the playlist step by step.</div>
+              </div>
+
+              <div class="journey-actions">
+                <button class="btn gold" id="traceBtn">▷ &nbsp; Start visual walkthrough</button>
+                <span class="status" id="apiStatus">You can replay this at any time.</span>
+              </div>
+
+              <details class="details" id="jsonDetails">
+                <summary>Optional: view the returned JSON</summary>
+                <div class="codebox">
+                  <div class="codecap"><span>application/json</span><span>6 songs</span></div>
+                  <div class="code" id="jsonCode"></div>
+                </div>
+              </details>
+            </div>
+
+          </div>
+        </section>
+      </div>
+
+      <footer class="bottom">
+        <span><strong id="footStage">01 / 03</strong> · <span id="footLabel">Frontend only</span></span>
+        <span>EYARC Experience · App architecture</span>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const songs = [
+        ['Mr. Brightside','The Killers','Rock','3:42'],
+        ['Shake It Off','Taylor Swift','Pop','3:39'],
+        ['Dancing Queen','ABBA','Pop','3:51'],
+        ['Take Me Home, Country Roads','John Denver','Country','3:10'],
+        ['Lose Yourself','Eminem','Hip-Hop','5:26'],
+        ['Viva La Vida','Coldplay','Rock','4:02']
+      ].map(([songTitle,artist,genre,duration], i) => ({id:i+1,songTitle,artist,genre,duration}));
+
+      let stage = 1;
+      let tab = 'frontend';
+      let inserted = false;
+      let queryRunning = false, queryTimer = null, previousDbState = null;
+      let loaded = false;
+      let error = false;
+      let journeyStep = 0;
+      let journeyRunning = false;
+      let journeyTimers = [];
+
+      const $ = id => document.getElementById(id);
+
+      const journeyNarration = {
+        0: { kicker:'Ready', title:'Start the walkthrough', text:'Press the button below to watch the app ask for the playlist step by step.', status:'You can replay this at any time.', badge:'Waiting' },
+        1: { kicker:'Step 1', title:'The frontend sends a request', text:'The listener clicks “Load songs,” so the frontend asks the API for the playlist.', status:'The request just left the frontend.', badge:'Request sent' },
+        2: { kicker:'Step 2', title:'The API asks the database', text:'The API receives the request and asks the database to retrieve the six songs.', status:'The API is now handling the request.', badge:'API working' },
+        3: { kicker:'Step 3', title:'The database provides the songs', text:'The database finds the six stored song records and sends them back to the API.', status:'The database has returned the song records.', badge:'Records found' },
+        4: { kicker:'Step 4', title:'The API carries the results back', text:'Now the API sends the song data back to the frontend in a format the app can use.', status:'The response is on its way back.', badge:'Returning' }
+      };
+
+      function stopJourney(){
+        journeyTimers.forEach(clearTimeout);
+        journeyTimers = [];
+        journeyRunning = false;
+      }
+
+      function songRowsHtml(){
+        return songs.map((s,i)=>`<div class="songrow" style="animation-delay:${i*90}ms"><span class="num">${String(i+1).padStart(2,'0')}</span><div><strong>${s.songTitle}</strong><small>${s.artist}</small></div><span class="genre">${s.genre}</span><span class="duration">${s.duration}</span></div>`).join('');
+      }
+      let previousTab = null, previousStep = -1, previousLoaded = null;
+      let errorTimer = null, errorAttempt = 0;
+      function animateError(){
+        clearTimeout(errorTimer);
+        error = false;
+        errorAttempt++;
+        $('loadBtn').classList.remove('retrying');
+        render();
+        void $('loadBtn').offsetWidth;
+        $('loadBtn').classList.add('retrying');
+        $('loadBtn').textContent = 'Checking…';
+        errorTimer = setTimeout(()=>{
+          error = true;
+          render();
+          $('error').classList.remove('fresh-error');
+          void $('error').offsetWidth;
+          $('error').classList.add('fresh-error');
+          $('errorAttempt').textContent = `Request ${errorAttempt} failed`;
+          $('loadBtn').classList.remove('retrying');
+        }, 420);
+      }
+      function render(){
+        document.querySelectorAll('[data-stage]').forEach(button => {
+          const selected = Number(button.dataset.stage) === stage;
+          button.classList.toggle('selected', selected);
+          button.setAttribute('aria-pressed', String(selected));
+        });
+
+        document.querySelectorAll('[data-tab]').forEach(button => {
+          const enabled = button.dataset.tab === 'frontend' || (button.dataset.tab === 'database' && stage >= 2) || (button.dataset.tab === 'api' && stage === 3);
+          button.disabled = !enabled;
+          button.classList.toggle('locked', !enabled);
+          button.classList.toggle('active', button.dataset.tab === tab);
+          button.setAttribute('aria-selected', String(button.dataset.tab === tab));
+        });
+
+        if (previousTab !== tab) {
+          const order = ['frontend','api','database'];
+          const direction = previousTab === null || order.indexOf(tab) >= order.indexOf(previousTab) ? 1 : -1;
+          ['frontend','database','api'].forEach(panel => $(panel).hidden = panel !== tab);
+          const panel = $(tab);
+          panel.style.setProperty('--slide-in', `${direction * 18}px`);
+          panel.classList.remove('panel-enter');
+          void panel.offsetWidth;
+          panel.classList.add('panel-enter');
+          previousTab = tab;
+        }
+        const activeTab = document.querySelector('[data-tab="'+tab+'"]');
+        const tabrow = activeTab.parentElement;
+        tabrow.style.setProperty('--indicator-x', `${activeTab.offsetLeft - tabrow.offsetLeft}px`);
+        tabrow.style.setProperty('--indicator-width', `${activeTab.offsetWidth}px`);
+
+        $('footStage').textContent = `0${stage} / 03`;
+        $('footLabel').textContent = ['Frontend only','Database added','API connected'][stage-1];
+
+        $('songCount').textContent = `${loaded ? 6 : 0} songs`;
+
+        if (previousLoaded !== loaded) {
+        previousLoaded = loaded;
+        if (loaded) {
+          $('playlist').innerHTML = songRowsHtml(false);
+        } else {
+          $('playlist').innerHTML = `<div class="empty"><div class="empty-icon">♫</div><div class="empty-title">Your playlist is waiting</div><div class="empty-note">Click “Load songs” to retrieve the tracks.</div></div>`;
+        }
+
+        }
+        $('error').classList.toggle('hidden', !error);
+        $('errorText').textContent = stage === 1
+          ? 'The frontend cannot retrieve song data because nothing is connected behind it yet.'
+          : 'The songs may be stored in the database, but the frontend still has no API connection to retrieve them.';
+
+        $('loadBtn').disabled = journeyRunning;
+        $('loadBtn').textContent = journeyRunning ? '…  Loading' : '↻  Load songs';
+
+        $('frontendHint').textContent = stage === 1
+          ? 'The interface is ready, but there’s nothing connecting it to the song data yet.'
+          : stage === 2
+            ? 'The songs may exist in storage, but the frontend still has no API to ask for them.'
+            : 'Now all three layers are connected. Loading songs will send a request through the API and return the playlist.';
+
+        const dbHasSongs = stage === 3 || inserted;
+        $('dbCount').textContent = `${dbHasSongs ? 6 : 0} records`;
+        const dbState = dbHasSongs ? 'filled' : queryRunning ? 'running' : 'empty';
+        if (previousDbState !== dbState) {
+          const reveal = previousDbState === 'running' && dbHasSongs;
+          $('dbRows').innerHTML = dbHasSongs
+            ? songs.map((song,i) => `<tr class="${reveal ? 'db-reveal' : ''}" style="animation-delay:${i*130}ms"><td>${song.id}</td><td><strong>${song.songTitle}</strong></td><td>${song.artist}</td><td>${song.genre}</td><td>${song.duration}</td></tr>`).join('')
+            : `<tr><td class="dbempty" colspan="5">${queryRunning ? 'Executing query…' : 'No records found in the songs table.'}</td></tr>`;
+          previousDbState = dbState;
+        }
+        $('dbCount').classList.toggle('gray', !dbHasSongs);
+        $('insertBtn').disabled = dbHasSongs || queryRunning;
+        $('insertBtn').classList.toggle('query-running', queryRunning);
+        $('insertBtn').textContent = dbHasSongs ? '✓  Query completed' : queryRunning ? '…  Running query' : '▷  Run SQL query';
+        $('sqlFeedback').textContent = dbHasSongs ? '6 rows inserted successfully.' : queryRunning ? 'Adding songs to the database…' : 'Insert the six songs into the database.';
+        $('dbHint').textContent = stage === 2
+          ? 'The songs can now exist in storage, but they still will not show up in the app until an API is added.'
+          : 'The API can now reach into this table, collect the rows, and pass them back to the app.';
+
+        Object.entries(journeyNarration[journeyStep]).forEach(([key, value]) => {
+          if (key === 'kicker') $('journeyKicker').textContent = value;
+          if (key === 'title') $('journeyTitle').textContent = value;
+          if (key === 'text') $('journeyText').textContent = value;
+          if (key === 'status') $('apiStatus').textContent = value;
+
+        });
+
+        $('traceBtn').disabled = journeyRunning;
+        $('traceBtn').textContent = journeyRunning ? '…  Walking through flow' : '▷  Start visual walkthrough';
+
+        const destinations = [[],[1,2],[2,3],[3,2],[2,1]];
+        document.querySelectorAll('[data-flow-node]').forEach(node => {
+          const n = Number(node.dataset.flowNode);
+          node.classList.toggle('active', destinations[journeyStep].includes(n));
+          node.classList.remove('done');
+        });
+        document.querySelectorAll('[data-flow-connector]').forEach(connector => {
+          const n = Number(connector.dataset.flowConnector);
+          connector.classList.toggle('active', journeyStep === n);
+        });
+        if (previousStep !== journeyStep) {
+          const copy = document.querySelector('.journey-copy');
+          copy.classList.remove('narration-enter');
+          void copy.offsetWidth;
+          copy.classList.add('narration-enter');
+          previousStep = journeyStep;
+        }
+
+        $('jsonCode').textContent = JSON.stringify(songs.map(({id, ...rest}) => rest), null, 2);
+
+      }
+
+      function startJourney(options = { returnToFrontend:false }){
+        if (stage !== 3) return;
+        stopJourney();
+        error = false;
+        loaded = false;
+        journeyStep = 1;
+        journeyRunning = true;
+        tab = 'api';
+        render();
+
+        const schedule = (delay, fn) => {
+          journeyTimers.push(setTimeout(fn, delay));
+        };
+
+        schedule(3600, () => { journeyStep = 2; render(); });
+        schedule(7200, () => { journeyStep = 3; render(); });
+        schedule(10800, () => { journeyStep = 4; render(); });
+        schedule(14400, () => {
+          journeyRunning = false;
+          tab = 'frontend';
+          loaded = true;
+          render();
+        });
+      }
+
+      function switchStage(nextStage){
+        stopJourney();
+        clearTimeout(errorTimer);
+        clearTimeout(queryTimer);
+        queryRunning = false;
+        previousDbState = null;
+        errorAttempt = 0;
+        $('loadBtn').classList.remove('retrying');
+        stage = nextStage;
+        tab = 'frontend';
+        inserted = nextStage === 3 ? true : false;
+        loaded = false;
+        error = false;
+        journeyStep = 0;
+        render();
+      }
+
+      document.querySelectorAll('[data-stage]').forEach(button => {
+        button.addEventListener('click', () => switchStage(Number(button.dataset.stage)));
+      });
+
+      document.querySelectorAll('[data-tab]').forEach(button => {
+        button.addEventListener('click', () => {
+          if (button.disabled) return;
+          tab = button.dataset.tab;
+          render();
+        });
+      });
+
+      $('loadBtn').addEventListener('click', () => {
+        if (stage !== 3) {
+          loaded = false;
+          animateError();
+          return;
+        }
+        startJourney({ returnToFrontend:true });
+      });
+
+      $('insertBtn').addEventListener('click', () => {
+        if (queryRunning || inserted || stage !== 2) return;
+        queryRunning = true;
+        render();
+        queryTimer = setTimeout(() => {
+          inserted = true;
+          queryRunning = false;
+          render();
+        }, 850);
+      });
+
+      $('traceBtn').addEventListener('click', () => {
+        startJourney({ returnToFrontend:false });
+      });
+
+      window.addEventListener('resize', render);
+      render();
+    })();
+  </script>
+</body>
+</html>
