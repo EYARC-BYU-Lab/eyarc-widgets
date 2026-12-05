@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Code Editor: Lemonade Stand</title>
+<style>
+:root{
+  --ink:#2b2d42; --lemon:#ffd93d; --lemon-soft:#f3dd8a; --cream:#faf5e1; --paper:#ffffff;
+  --code-bg:#1f2342; --code-dark:#161a36; --green:#38b26b; --red:#e5484d;
+  --pink:#ff7aa8; --mint:#6ee7b7; --sky:#7dd3fc; --muted:#8c92bf; --orange:#ffb86b;
+  --ui:"Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code","Fira Code",Menlo,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#f1f2f4;font-family:var(--ui);color:var(--ink);padding:10px;height:100vh;font-size:13px}
+button{font-family:inherit}
+
+/* ===== Chrome-style browser frame ===== */
+#browser{position:relative;height:100%;min-height:500px;display:flex;flex-direction:column;border:1px solid #b9bdc4;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#strip{display:flex;align-items:flex-end;gap:12px;padding:8px 10px 0;background:#dee1e6;flex:none}
+.lights{display:flex;gap:8px;padding:0 6px 12px 4px}
+.lights i{width:12px;height:12px;border-radius:50%;display:block}
+.lights .r{background:#ff5f57}.lights .y{background:#febc2e}.lights .g{background:#28c840}
+#btabs{display:flex;gap:2px;align-items:flex-end}
+.btab{display:flex;align-items:center;gap:8px;width:200px;height:34px;padding:0 10px;border:0;border-radius:10px 10px 0 0;background:transparent;color:#444;font:13px var(--ui);cursor:pointer;position:relative}
+.btab:hover{background:rgba(255,255,255,.55)}
+.btab.on{background:#fff;color:#111}
+.btab .bt{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btab .x{opacity:.45;font-size:16px;line-height:1}
+.btab .dot{color:var(--pink);font-size:12px}
+#toolbar{position:relative;display:flex;align-items:center;gap:8px;padding:6px 10px;background:#fff;border-bottom:1px solid #dadce0;flex:none}
+.nb{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#80868b;flex:none}
+#omni{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:30px;padding:0 14px;border-radius:15px;background:#f1f3f4;font:13px var(--ui);color:#202124;overflow:hidden;white-space:nowrap}
+#omni svg{flex:none;color:#5f6368}
+#guideBtn{position:relative;display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:2px solid var(--ink);border-radius:15px;background:var(--lemon-soft);font-weight:800;font-size:13px;cursor:pointer;color:var(--ink);flex:none}
+#guideBtn.off{background:#fff}
+#gdot{position:absolute;top:-5px;right:-5px;width:13px;height:13px;border-radius:50%;background:var(--pink);border:2px solid #fff}
+#browser.lockall #strip,#browser.lockall #toolbar,#browser.lockall #content,#browser.lockall #guide{pointer-events:none}
+#browser.lockall #start,#browser.lockall #start *{pointer-events:auto}
+#browser.lockguide #strip,#browser.lockguide #content,#browser.lockguide #toolbar *{pointer-events:none}
+#browser.lockguide #toolbar #guideBtn,#browser.lockguide #toolbar #guideBtn *{pointer-events:auto}
+#browser.locktips #strip,#browser.locktips #codespace,#browser.locktips #previewPane,#browser.locktips #toolbar>:not(#guideBtn),
+#browser.lockread #strip,#browser.lockread #codespace,#browser.lockread #previewPane,#browser.lockread #toolbar>:not(#guideBtn){pointer-events:none}
+#callout{position:absolute;top:46px;right:10px;z-index:90;width:220px;background:var(--ink);color:#fff;border-radius:10px;padding:9px 12px;font-weight:700;font-size:13px;line-height:1.4}
+#callout::before{content:"";position:absolute;top:-8px;right:34px;border:8px solid transparent;border-top:0;border-bottom-color:var(--ink)}
+#tipnav{display:flex;justify-content:center;margin:10px 0 4px}
+#tiplist li,#tipintro{transition:color .25s}
+#tiplist li.old,#tipintro.old{color:rgba(43,45,66,.35)}
+.past{opacity:.4;transition:opacity .3s}
+.redo{text-align:center;margin-top:4px}
+.inpage-next{text-align:center;margin-top:10px}
+#main{flex:1;min-height:0;display:flex}
+#content{position:relative;flex:1;min-width:0;min-height:0;background:var(--code-bg);overflow:hidden}
+#previewPane{position:absolute;inset:0;background:#fff}
+#previewPane iframe{width:100%;height:100%;border:0;display:block}
+
+/* ===== code editor app (inside the Codespace tab) ===== */
+#codespace{position:absolute;inset:0;display:flex;flex-direction:column}
+#cmain{flex:1;display:flex;min-height:0;position:relative}
+#activity{width:64px;background:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;flex:none}
+.act{position:relative;width:56px;padding:7px 2px 5px;border-radius:10px;border:0;background:transparent;color:#cfd2ee;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;line-height:1.1;text-align:center}
+.act.on{background:#3a3f6b;color:#fff}
+.act:hover{color:#fff}
+.badge{position:absolute;top:1px;right:4px;min-width:18px;height:18px;border-radius:9px;background:var(--pink);color:var(--ink);font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+#side{width:210px;background:#242851;color:#e8eaff;border-right:1px solid #3a3f6b;overflow:auto;flex:none;padding:10px;display:flex;flex-direction:column}
+.side-h{font-size:11px;font-weight:800;letter-spacing:.08em;color:#6b6f93;margin:2px 0 8px}
+.root{font-weight:800;margin-bottom:4px}
+.frow,.crow{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;background:transparent;border-radius:7px;padding:5px 7px;font:600 13px var(--mono);color:var(--ink);cursor:pointer}
+.frow:hover,.crow:hover{background:#f6e9b4}
+.frow.sel{background:#f3dd8a}
+#side .frow.glow{position:relative;z-index:1}
+.frow.ign{opacity:.5}
+.ign-tag{font:600 10px var(--ui);color:#6b6f93}
+.st{font:800 11px var(--mono);width:19px;height:19px;border-radius:5px;display:grid;place-items:center;flex:none}
+.st.M{background:#ffd8a8}.st.U{background:#b2f2bb}
+.legend{margin-top:12px;font-size:11.5px;color:#6b6f93;line-height:1.5}
+.scstat{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:8px 10px;font-weight:700;font-size:12.5px;line-height:1.4;margin-bottom:10px}
+.chg{font-size:11px;font-weight:800;margin:12px 0 5px;color:#6b6f93;letter-spacing:.06em}
+.hint{font-size:12px;color:#6b6f93;margin:5px 2px}
+.commitbox{margin-top:10px}
+.commitbox label{display:block;font-size:12px;font-weight:800;margin-bottom:4px}
+.commitbox input{width:100%;font:600 13px var(--mono);padding:7px 9px;border:3px solid var(--ink);border-radius:9px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+.chip{font:700 11.5px var(--ui);padding:3px 9px;border:2px solid var(--ink);border-radius:999px;background:#fff;cursor:pointer}
+.chip:hover{background:#ffeea0}
+.btn{font-weight:800;font-size:14px;padding:8px 14px;border:3px solid var(--ink);border-radius:11px;background:var(--lemon-soft);box-shadow:3px 3px 0 var(--ink);cursor:pointer;color:var(--ink)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.big{display:block;width:100%;margin:9px 0;font-size:15px}
+.btn.sm{font-size:13px;padding:5px 11px;box-shadow:2px 2px 0 var(--ink);border-width:2px;border-radius:9px}
+.btn.green{background:#8ce99a}.btn.blue{background:#74c0fc}.btn.red{background:#ffa8a8}
+.btn:disabled{opacity:.5;cursor:default;box-shadow:none}
+.btn.hl:disabled{opacity:1;color:#959499;border-color:#959499}
+.btn.green.hl:disabled{background:#c3efbe}
+.glow{outline:4px solid var(--pink);outline-offset:2px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* AI panel (left) */
+.aichat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px 0 8px;min-height:80px}
+.bub{max-width:94%;padding:8px 10px;border:3px solid var(--ink);border-radius:12px;font-size:12.5px;line-height:1.45}
+.bub.me{align-self:flex-end;background:#fff}
+.bub.bot{align-self:flex-start;background:#d0ebff}
+.bub ul{list-style:none;margin:5px 0 0;padding:0}
+.bub li{margin:4px 0}
+.aiprompt{border:3px solid var(--ink);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.4;background:#fff;min-height:60px;margin-top:6px}
+.aiprompt.empty{color:#8c8fa8}
+.aiprompt.typing::after{content:"▍";opacity:.5}
+
+/* editor column */
+#editor{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--code-bg)}
+#ftabs{display:flex;gap:5px;padding:6px 6px 0;background:var(--code-dark);overflow-x:auto;flex:none;min-height:34px}
+.ftab{font:600 12.5px var(--mono);padding:6px 12px;border-radius:8px 8px 0 0;background:#2a2f5c;color:#cfd2ee;border:0;cursor:pointer;white-space:nowrap}
+.ftab.on{background:var(--code-bg);color:#fff}
+#view{flex:1;overflow:auto;position:relative}
+.banner{background:#3a3f6b;color:#fff;font:700 12px var(--ui);padding:6px 12px}
+.code{font:14px/1.65 var(--mono);color:#e8eaff;padding:10px 0 200px;min-width:max-content}
+.l{display:flex}
+.n{width:42px;text-align:right;padding-right:12px;color:#5d6395;user-select:none;flex:none}
+.t{white-space:pre;flex:1;padding-right:24px}
+.l.new{background:rgba(56,178,107,.2);box-shadow:inset 3px 0 0 var(--green)}
+.k{color:var(--pink)}.s{color:var(--lemon)}.c{color:var(--muted);font-style:italic}.f{color:var(--mint)}.nn{color:var(--sky)}.p{color:#9aa0d6}.a{color:var(--orange)}
+.big-msg{color:#e8eaff;padding:30px 20px;font:600 16px/1.6 var(--ui)}
+#toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#8ce99a;border:3px solid var(--ink);border-radius:999px;font-weight:800;font-size:13px;padding:6px 16px;z-index:80;box-shadow:3px 3px 0 var(--ink)}
+
+/* ===== Guide window (draggable) ===== */
+#guide{flex:none;width:clamp(270px,30%,340px);display:flex;flex-direction:column;background:#fff;border-left:3px solid var(--ink);overflow:hidden;color:var(--ink)}
+#gtitle{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--lemon-soft);border-bottom:3px solid var(--ink);user-select:none;font-weight:800;font-size:13px}
+#gtitle .sp{flex:1}
+#gctl{display:flex;gap:8px;border-radius:8px}
+#gstep{font-weight:700;font-size:12px;opacity:.8}
+.gb{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-weight:900;font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;color:var(--ink)}
+.gb:hover{background:#ffeea0}
+#gsteps{display:flex;padding:9px 12px 2px}
+.pbar{flex:1;height:12px;border:2px solid var(--ink);border-radius:7px;background:#fff;overflow:hidden}
+.pfill{height:100%;background:var(--green);transition:width .5s}
+#gmain{padding:8px 12px 10px;overflow:auto;flex:1;min-height:0;font-size:14.5px;line-height:1.5}
+#gh{margin:0 0 6px;font-size:16px;font-weight:800}
+#gmain p{margin:0 0 9px}
+.q{font-weight:800}
+.review{pointer-events:none}
+.review .opts,.review .opts *,.review .checks,.review .checks *{pointer-events:auto}
+#gnav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-top:3px solid var(--ink);background:var(--cream)}
+.linkbtn{border:0;background:transparent;font-weight:700;font-size:12px;color:#6b6f93;cursor:pointer;text-decoration:underline}
+.opts.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.opt{display:block;width:100%;text-align:left;font-size:14.5px;font-weight:700;padding:8px 11px;margin:6px 0;border:3px solid var(--ink);border-radius:11px;background:#fff;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){background:#fff3b0}
+.opt.bad{background:#ffe3e3;border-color:var(--red)}
+.opt.good{background:#d3f9d8;border-color:var(--green)}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.good):not(.bad){opacity:.55}
+.fb{margin-top:8px;padding:8px 10px;border-radius:9px;font-size:14px;line-height:1.45}
+.fb.bad{background:#ffe3e3}.fb.good{background:#d3f9d8}
+.fb ul{margin:5px 0 0;padding-left:18px}
+.next{margin-top:10px;padding:8px 10px;background:#fff3b0;border:3px solid var(--ink);border-radius:11px;font-weight:700;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.checks{margin:6px 0}
+.chk{display:flex;align-items:center;gap:9px;padding:6px 10px;margin:5px 0;border:3px solid var(--ink);border-radius:11px;font:700 14px var(--mono);cursor:pointer;background:#fff}
+.chk input{width:18px;height:18px;accent-color:var(--green)}
+.chk span.fn2{flex:1}
+.chk.good{background:#d3f9d8;border-color:var(--green)}
+.chk.bad{background:#ffe3e3;border-color:var(--red)}
+.chkfb{margin:-1px 0 8px;font-size:13.5px}
+.fb:not(.good):not(.bad){background:#fff3b0}
+.recap{margin:4px 0 0;padding-left:20px}
+.recap li{margin:4px 0}
+.mini{font:700 14px var(--mono);background:var(--code-bg);color:#fff;border-radius:9px;padding:7px 11px;margin:0 0 9px;line-height:1.6}
+.mini .bad{color:var(--pink)}
+
+/* ===== start screen ===== */
+#start{position:absolute;inset:0;z-index:60;background:rgba(43,45,66,.6);display:grid;place-items:center;padding:14px;overflow:auto}
+#startcard{width:min(540px,100%);background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink);padding:16px 20px 18px;font-size:14.5px;line-height:1.55}
+#startcard h2{margin:0 0 8px;font-size:20px}
+#startcard p{margin:0 0 9px}
+#startcard .btn{font-size:16px;padding:9px 22px}
+
+.lemon{position:absolute;top:-40px;font-size:28px;z-index:95;pointer-events:none;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.9}}
+
+@media (max-width:760px){
+  #side{position:absolute;left:64px;top:0;bottom:0;z-index:25;box-shadow:6px 0 0 rgba(0,0,0,.25);width:min(236px,calc(100% - 64px))}
+  .opts.grid{grid-template-columns:1fr}
+  .btab{width:130px}
+  #omni{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .lemon{display:none}
+  .shake{animation:none}
+}
+#side .side-h,#side .chg,#side .hint,#side .legend,#side .ign-tag{color:#a9aedd}
+#side .root{color:#fff}
+#side .frow,#side .crow{color:#e8eaff}
+#side .frow:hover,#side .crow:hover{background:#343a6e}
+#side .frow.sel{background:#3a3f6b;color:#fff}
+#side .scstat,#side .bub,#side .aiprompt{border-color:#6b72b0}
+#side .bub.me,#side .aiprompt{background:#fff;color:var(--ink)}
+#side .bub.bot{color:var(--ink)}
+#side .st{color:var(--ink)}
+#side .scstat{color:var(--ink)}
+#side .aiprompt.empty{color:#8c8fa8}
+#side .commitbox label{color:#e8eaff}
+#side .commitbox input{border-color:#6b72b0}
+#side .chip{border-color:#6b72b0;color:var(--ink)}
+#side .btn{border-color:#fff;box-shadow:3px 3px 0 rgba(0,0,0,.55)}
+#side .btn.sm{border-color:#fff}
+.dimmable{transition:filter .25s}
+#browser.dimmed #strip,#browser.dimmed #toolbar>:not(#guideBtn):not(#callout),#browser.dimmed #codespace,#browser.dimmed #previewPane{filter:brightness(.4);pointer-events:none}
+#browser.dimmed #toolbar{background:#5b5e69;border-bottom-color:#444}
+#browser.dimmed #guideBtn.gbdim{filter:brightness(.4)}
+.hl{outline:4px solid var(--pink);outline-offset:3px}
+#gtitle.hl{outline:none;box-shadow:inset 0 0 0 5px var(--pink)}
+#gctl.hl{outline-offset:2px;border-radius:50%}
+#gsteps.hl{outline:none}
+#gsteps.hl .pbar{outline:4px solid var(--pink);outline-offset:2px}
+#side.sidehl{box-shadow:inset 0 0 0 4px var(--pink)}
+.sidenote{font-size:12px;line-height:1.45;color:#c6caf0;margin:0 0 10px}
+.act.locked{opacity:.75;cursor:not-allowed}
+.todo{list-style:none;padding:0;margin:6px 0 10px}
+.todo li{display:flex;gap:9px;align-items:flex-start;margin:7px 0}
+.todo .mk{flex:none;width:20px;height:20px;margin-top:2px;border:2px solid var(--ink);border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:900;font-size:12px}
+.todo li.ok .mk{background:var(--mint)}
+.act.locked::after{content:"🔒";position:absolute;top:0;left:4px;font-size:11px}
+.tip{margin-top:12px;padding:8px 10px;background:#eef6ff;border:2px dashed #74a7e8;border-radius:10px;font-size:13px;line-height:1.5}
+.tip b{display:block;margin-bottom:2px}
+.ic{display:inline-grid;place-items:center;width:17px;height:17px;border:2px solid currentColor;border-radius:50%;background:#fff;font-weight:900;font-size:11px;line-height:1;vertical-align:middle;margin:0 1px}
+</style>
+</head>
+<body>
+<div id="browser" class="lockall">
+  <div id="strip">
+    <div class="lights" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+    <div id="btabs" role="tablist">
+      <button class="btab on" id="tabCode" role="tab" type="button"><span aria-hidden="true">💻</span><span class="bt">Codespace</span><span class="x" aria-hidden="true">×</span></button>
+      <button class="btab" id="tabPrev" role="tab" type="button"><span aria-hidden="true">🍋</span><span class="bt">Lemonade Stand</span><span class="dot" id="pdot" hidden aria-hidden="true">●</span><span class="x" aria-hidden="true">×</span></button>
+    </div>
+  </div>
+  <div id="toolbar">
+    <span class="nb" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></span>
+    <span class="nb" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+    <span class="nb" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg></span>
+    <div id="omni"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="url"></span></div>
+    <button id="guideBtn" type="button" aria-label="Show or hide the Guide"><span aria-hidden="true">🍋</span> Guide <i id="gdot" hidden></i></button>
+    <div id="callout" hidden>Your instructions live in the Guide. Click this button to open it. You can click it any time to show or hide it.</div>
+  </div>
+  <div id="main">
+  <div id="content">
+    <div id="codespace">
+      <div id="cmain">
+        <nav id="activity" aria-label="Panels">
+          <button class="act" id="actFiles" type="button" aria-label="Files">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span>Files</span>
+          </button>
+          <button class="act" id="actAI" type="button" aria-label="AI agent">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+            <span>AI</span>
+          </button>
+          <button class="act" id="actSC" type="button" aria-label="Source Control">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.3"/><circle cx="6" cy="19" r="2.3"/><circle cx="18" cy="9" r="2.3"/><path d="M6 7.3v9.4M18 11.3c0 4.2-6 3.2-12 5.4"/></svg>
+            <span>Source Control</span>
+            <b class="badge" id="badge" hidden></b>
+          </button>
+        </nav>
+        <aside id="side" aria-label="Side panel"></aside>
+        <section id="editor">
+          <div id="ftabs"></div>
+          <div id="view"></div>
+        </section>
+      </div>
+    </div>
+    <div id="previewPane" hidden><iframe id="pframe" title="Preview of the lemonade stand" sandbox="allow-scripts"></iframe></div>
+
+    <div id="start">
+      <div id="startcard">
+        <h2>🍋 Welcome to the practice code editor</h2>
+        <p>This is a practice version of a code editor running in a web browser, like GitHub Codespaces. A small lemonade stand project is already open, and you'll take it on a round trip to GitHub.</p>
+        <p><b>You don't need to understand the code.</b> It's here to look at, and you can't edit it directly. Just like in a real project, you'll ask an AI agent to make the changes.</p>
+        <button class="btn" id="startBtn" type="button">Start</button>
+      </div>
+    </div>
+    <div id="toast" hidden></div>
+  </div>
+  <aside id="guide" aria-label="Guide" hidden>
+    <div id="gtitle">
+      <span>🍋 Guide</span><span id="gstep"></span><span class="sp"></span>
+      <span id="gctl"><button class="gb" id="gClose" type="button" aria-label="Close the Guide" title="Close (bring it back with the Guide button)">×</button></span>
+    </div>
+    <div id="gsteps"></div>
+    <div id="gmain" aria-live="polite">
+      <h3 id="gh"></h3>
+      <div id="glive"></div>
+      <div id="grev" hidden></div>
+    </div>
+    <div id="gnav">
+      <button class="btn sm" id="gBack" type="button">◀ Back</button>
+      <span style="flex:1"></span>
+      <button class="btn sm green" id="gNext" type="button">Next ▶</button>
+    </div>
+  </aside>
+  </div>
+</div>
+
+<script>
+/* Project files inlined for the single-file version (generated; edit the multi-file version instead). */
+window.INLINE_PROJECT = {
+ "idx0": "<!DOCTYPE html>\n<html>\n<head>\n  <title>Lemonade Stand<\/title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n<\/head>\n<body>\n  <div id=\"scene\">\n    <div id=\"stand\">\n      <div id=\"awning\"><\/div>\n      <div id=\"sign\">LEMONADE <b id=\"priceSign\">$1.00<\/b><\/div>\n      <div id=\"counter\">🍋<\/div>\n    <\/div>\n    <div id=\"customers\"><\/div>\n  <\/div>\n  <div id=\"controls\">\n    Price per cup: $<input id=\"price\" type=\"number\" step=\"0.25\" value=\"1.00\">\n    <button id=\"sell\">Open for the day<\/button>\n  <\/div>\n  <div id=\"board\">\n    <div>Profit: <b id=\"profit\">$0.00<\/b><\/div>\n  <\/div>\n  <script src=\"game.js\"><\/script>\n<\/body>\n<\/html>\n",
+ "css0": "* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: Arial, sans-serif;\n  background: #bfe8ff;\n  text-align: center;\n}\n#scene {\n  position: relative;\n  height: 280px;\n  background: linear-gradient(#bfe8ff 60%, #8bd17c 60%);\n  overflow: hidden;\n}\n#stand {\n  position: absolute;\n  left: 50%;\n  bottom: 34px;\n  width: 240px;\n  height: 200px;\n  margin-left: -120px;\n  border: 3px solid #2b2d42;\n  border-bottom: 0;\n  background: #fff3c4;\n}\n#awning {\n  height: 44px;\n  margin: -3px -3px 0;\n  border: 3px solid #2b2d42;\n  border-radius: 12px 12px 0 0;\n  background: repeating-linear-gradient(90deg, #ff6b6b 0 30px, #fff 30px 60px);\n}\n#sign {\n  margin: 12px auto 0;\n  width: 170px;\n  padding: 4px;\n  border: 3px solid #2b2d42;\n  border-radius: 8px;\n  background: #ffd93d;\n  font-weight: bold;\n}\n#counter {\n  position: absolute;\n  bottom: 0;\n  left: -3px;\n  right: -3px;\n  height: 60px;\n  border: 3px solid #2b2d42;\n  background: #c68642;\n  font-size: 34px;\n}\n#controls {\n  margin: 14px 0;\n  font-size: 18px;\n}\ninput {\n  font-size: 18px;\n  width: 80px;\n  padding: 4px;\n}\nbutton {\n  font-size: 18px;\n  padding: 8px 18px;\n  cursor: pointer;\n}\n#board {\n  font-size: 22px;\n  line-height: 1.6;\n}\n",
+ "game0": "const COST_PER_CUP = 0.30;\n\nfunction openForDay() {\n  const price = Number(document.getElementById(\"price\").value);\n  const customers = Math.max(0, Math.round(60 - price * 20));\n  const revenue = customers * price;\n  const cost = customers * COST_PER_CUP;\n  const profit = revenue - cost;\n\n  document.getElementById(\"priceSign\").textContent = \"$\" + price.toFixed(2);\n  document.getElementById(\"profit\").textContent = \"$\" + profit.toFixed(2);\n}\n\ndocument.getElementById(\"sell\").addEventListener(\"click\", openForDay);\nopenForDay();\n",
+ "ign0": "# Files Git should leave out\n",
+ "idx1": "<!DOCTYPE html>\n<html>\n<head>\n  <title>Lemonade Stand<\/title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n<\/head>\n<body>\n  <div id=\"scene\">\n    <div id=\"stand\">\n      <div id=\"awning\"><\/div>\n      <div id=\"sign\">LEMONADE <b id=\"priceSign\">$1.00<\/b><\/div>\n      <div id=\"counter\">🍋<\/div>\n    <\/div>\n    <div id=\"customers\"><\/div>\n  <\/div>\n  <div id=\"controls\">\n    Price per cup: $<input id=\"price\" type=\"number\" step=\"0.25\" value=\"1.00\">\n    <button id=\"sell\">Open for the day<\/button>\n  <\/div>\n  <div id=\"board\">\n    <div>Cups sold: <b id=\"cups\">0<\/b><\/div>\n    <div>Profit: <b id=\"profit\">$0.00<\/b><\/div>\n  <\/div>\n  <script src=\"game.js\"><\/script>\n<\/body>\n<\/html>\n",
+ "css1": "* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: Arial, sans-serif;\n  background: #bfe8ff;\n  text-align: center;\n}\n#scene {\n  position: relative;\n  height: 280px;\n  background: linear-gradient(#bfe8ff 60%, #8bd17c 60%);\n  overflow: hidden;\n}\n#stand {\n  position: absolute;\n  left: 50%;\n  bottom: 34px;\n  width: 240px;\n  height: 200px;\n  margin-left: -120px;\n  border: 3px solid #2b2d42;\n  border-bottom: 0;\n  background: #fff3c4;\n}\n#awning {\n  height: 44px;\n  margin: -3px -3px 0;\n  border: 3px solid #2b2d42;\n  border-radius: 12px 12px 0 0;\n  background: repeating-linear-gradient(90deg, #ff6b6b 0 30px, #fff 30px 60px);\n}\n#sign {\n  margin: 12px auto 0;\n  width: 170px;\n  padding: 4px;\n  border: 3px solid #2b2d42;\n  border-radius: 8px;\n  background: #ffd93d;\n  font-weight: bold;\n}\n#counter {\n  position: absolute;\n  bottom: 0;\n  left: -3px;\n  right: -3px;\n  height: 60px;\n  border: 3px solid #2b2d42;\n  background: #c68642;\n  font-size: 34px;\n}\n#customers {\n  position: absolute;\n  right: calc(50% + 140px);\n  bottom: 30px;\n  display: flex;\n  flex-direction: row-reverse;\n  font-size: 40px;\n}\n#customers:empty::after {\n  content: \"🤷 Nobody here yet\";\n  font-size: 18px;\n}\n.customer {\n  animation: walk 0.6s ease-out both;\n}\n@keyframes walk {\n  from { transform: translateX(-90px); opacity: 0; }\n  to { transform: translateX(0); opacity: 1; }\n}\n#controls {\n  margin: 14px 0;\n  font-size: 18px;\n}\ninput {\n  font-size: 18px;\n  width: 80px;\n  padding: 4px;\n}\nbutton {\n  font-size: 18px;\n  padding: 8px 18px;\n  cursor: pointer;\n}\n#board {\n  font-size: 22px;\n  line-height: 1.6;\n}\n",
+ "game1": "const COST_PER_CUP = 0.30;\nconst WALKERS = [\"🚶\", \"🚶‍♀️\", \"🧍\", \"🧒\", \"🚴\"];\n\nfunction addCustomer(index) {\n  const person = document.createElement(\"div\");\n  person.className = \"customer\";\n  person.textContent = WALKERS[index % WALKERS.length];\n  person.style.animationDelay = index * 0.15 + \"s\";\n  document.getElementById(\"customers\").appendChild(person);\n}\n\nfunction openForDay() {\n  const price = Number(document.getElementById(\"price\").value);\n  const customers = Math.max(0, Math.round(60 - price * 20));\n  const revenue = customers * price;\n  const cost = customers * COST_PER_CUP;\n  const profit = revenue - cost;\n\n  const visible = Math.min(Math.round(customers / 5), 10);\n  document.getElementById(\"customers\").innerHTML = \"\";\n  for (let i = 0; i < visible; i++) {\n    addCustomer(i);\n  }\n\n  document.getElementById(\"priceSign\").textContent = \"$\" + price.toFixed(2);\n  document.getElementById(\"cups\").textContent = customers;\n  document.getElementById(\"profit\").textContent = \"$\" + profit.toFixed(2);\n}\n\ndocument.getElementById(\"sell\").addEventListener(\"click\", openForDay);\nopenForDay();\n",
+ "idx2": "<!DOCTYPE html>\n<html>\n<head>\n  <title>Lemonade Stand<\/title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n<\/head>\n<body>\n  <div id=\"scene\">\n    <div id=\"sun\"><\/div>\n    <div id=\"temp\"><\/div>\n    <div id=\"stand\">\n      <div id=\"awning\"><\/div>\n      <div id=\"sign\">LEMONADE <b id=\"priceSign\">$1.00<\/b><\/div>\n      <div id=\"counter\">🍋<\/div>\n    <\/div>\n    <div id=\"customers\"><\/div>\n  <\/div>\n  <div id=\"controls\">\n    Price per cup: $<input id=\"price\" type=\"number\" step=\"0.25\" value=\"1.00\">\n    <button id=\"sell\">Open for the day<\/button>\n  <\/div>\n  <div id=\"board\">\n    <div>Cups sold: <b id=\"cups\">0<\/b><\/div>\n    <div>Profit: <b id=\"profit\">$0.00<\/b><\/div>\n  <\/div>\n  <script src=\"game.js\"><\/script>\n<\/body>\n<\/html>\n",
+ "css2": "* { box-sizing: border-box; }\nbody {\n  margin: 0;\n  font-family: Arial, sans-serif;\n  background: #bfe8ff;\n  text-align: center;\n}\n#scene {\n  position: relative;\n  height: 280px;\n  background: linear-gradient(#bfe8ff 60%, #8bd17c 60%);\n  overflow: hidden;\n}\n#stand {\n  position: absolute;\n  left: 50%;\n  bottom: 34px;\n  width: 240px;\n  height: 200px;\n  margin-left: -120px;\n  border: 3px solid #2b2d42;\n  border-bottom: 0;\n  background: #fff3c4;\n}\n#awning {\n  height: 44px;\n  margin: -3px -3px 0;\n  border: 3px solid #2b2d42;\n  border-radius: 12px 12px 0 0;\n  background: repeating-linear-gradient(90deg, #ff6b6b 0 30px, #fff 30px 60px);\n}\n#sign {\n  margin: 12px auto 0;\n  width: 170px;\n  padding: 4px;\n  border: 3px solid #2b2d42;\n  border-radius: 8px;\n  background: #ffd93d;\n  font-weight: bold;\n}\n#counter {\n  position: absolute;\n  bottom: 0;\n  left: -3px;\n  right: -3px;\n  height: 60px;\n  border: 3px solid #2b2d42;\n  background: #c68642;\n  font-size: 34px;\n}\n#customers {\n  position: absolute;\n  right: calc(50% + 140px);\n  bottom: 30px;\n  display: flex;\n  flex-direction: row-reverse;\n  font-size: 40px;\n}\n#customers:empty::after {\n  content: \"🤷 Nobody here yet\";\n  font-size: 18px;\n}\n.customer {\n  animation: walk 0.6s ease-out both;\n}\n@keyframes walk {\n  from { transform: translateX(-90px); opacity: 0; }\n  to { transform: translateX(0); opacity: 1; }\n}\n#sun {\n  position: absolute;\n  top: 22px;\n  right: 50px;\n  width: 60px;\n  height: 60px;\n  border-radius: 50%;\n  background: #ffd93d;\n  box-shadow: 0 0 25px #ffb703;\n}\n#temp {\n  position: absolute;\n  top: 118px;\n  right: 50px;\n  width: 60px;\n  text-align: center;\n  font-weight: bold;\n}\n#controls {\n  margin: 14px 0;\n  font-size: 18px;\n}\ninput {\n  font-size: 18px;\n  width: 80px;\n  padding: 4px;\n}\nbutton {\n  font-size: 18px;\n  padding: 8px 18px;\n  cursor: pointer;\n}\n#board {\n  font-size: 22px;\n  line-height: 1.6;\n}\n",
+ "game2": "const COST_PER_CUP = 0.30;\nconst WALKERS = [\"🚶\", \"🚶‍♀️\", \"🧍\", \"🧒\", \"🚴\"];\n\n// In a real project this would ask the weather service,\n// using the key stored in the .env file.\nfunction getTodaysTemperature() {\n  return 65 + Math.floor(Math.random() * 30);\n}\n\nfunction addCustomer(index) {\n  const person = document.createElement(\"div\");\n  person.className = \"customer\";\n  person.textContent = WALKERS[index % WALKERS.length];\n  person.style.animationDelay = index * 0.15 + \"s\";\n  document.getElementById(\"customers\").appendChild(person);\n}\n\nfunction openForDay() {\n  const price = Number(document.getElementById(\"price\").value);\n  const temperature = getTodaysTemperature();\n  const heatBonus = Math.max(0, temperature - 70);\n  const customers = Math.max(0, Math.round(60 - price * 20 + heatBonus));\n  const revenue = customers * price;\n  const cost = customers * COST_PER_CUP;\n  const profit = revenue - cost;\n\n  const visible = Math.min(Math.round(customers / 5), 10);\n  document.getElementById(\"customers\").innerHTML = \"\";\n  for (let i = 0; i < visible; i++) {\n    addCustomer(i);\n  }\n\n  document.getElementById(\"temp\").textContent = temperature + \"°F\";\n  document.getElementById(\"sun\").style.transform =\n    \"scale(\" + (1 + heatBonus / 40) + \")\";\n  document.getElementById(\"priceSign\").textContent = \"$\" + price.toFixed(2);\n  document.getElementById(\"cups\").textContent = customers;\n  document.getElementById(\"profit\").textContent = \"$\" + profit.toFixed(2);\n}\n\ndocument.getElementById(\"sell\").addEventListener(\"click\", openForDay);\nopenForDay();\n",
+ "env": "# Practice file: this key is made up\nWEATHER_API_KEY=wx_live_4f9a1c7e22b0\n",
+ "csv": "supplier,tax_id,price_per_lemon\nSunny Citrus Co,912-34-5678,0.18\nGrove and Sons,913-45-6789,0.21\nLemon Lane Farms,914-56-7890,0.16\n",
+ "ign1": "# Files Git should leave out\nsuppliers.csv\n.env\nnode_modules/\n"
+};
+</script>
+<script>
+/* ============================================================
+   THE PRACTICE PROJECT (the code students see in the fake editor)
+   The files live in the project/ folder next to this page. Edit them
+   there like normal code files. To add or swap a file, change its path
+   below. (SRC.xxx keys are used by the steps further down.)
+
+   Opening this page straight from disk (file://) can't read those files.
+   Use a local server, e.g. the VS Code "Live Server" extension.
+   ============================================================ */
+const PROJECT_FILES = {
+  idx0: 'project/1-start/index.html',
+  css0: 'project/1-start/style.css',
+  game0: 'project/1-start/game.js',
+  ign0: 'project/1-start/.gitignore',
+  idx1: 'project/2-github-version/index.html',
+  css1: 'project/2-github-version/style.css',
+  game1: 'project/2-github-version/game.js',
+  idx2: 'project/3-weather-ai/index.html',
+  css2: 'project/3-weather-ai/style.css',
+  game2: 'project/3-weather-ai/game.js',
+  env: 'project/3-weather-ai/.env',
+  csv: 'project/3-weather-ai/suppliers.csv',
+  ign1: 'project/4-gitignore-ai/.gitignore'
+};
+const SRC = {};
+async function loadProject() {
+  const inline = window.INLINE_PROJECT;   // filled in by build.js for the single-file version
+  await Promise.all(Object.entries(PROJECT_FILES).map(async ([key, path]) => {
+    let text;
+    if (inline && key in inline) text = inline[key];
+    else {
+      const res = await fetch(path);
+      if (!res.ok) throw new Error(path + ' (' + res.status + ')');
+      text = await res.text();
+    }
+    SRC[key] = text.replace(/\r\n/g, '\n').replace(/\n+$/, '');   // ignore the final newline editors add
+  }));
+}
+
+/* ---------- tiny helpers ---------- */
+const $ = (id) => document.getElementById(id);
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  kids.flat().forEach((c) => { if (c == null || c === false) return; e.append(c.nodeType ? c : document.createTextNode(c)); });
+  return e;
+}
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function tok(str, re, fn) {
+  let out = '', last = 0, m;
+  re.lastIndex = 0;
+  while ((m = re.exec(str))) {
+    out += esc(str.slice(last, m.index)) + fn(m);
+    last = m.index + m[0].length;
+    if (m[0].length === 0) re.lastIndex++;
+  }
+  return out + esc(str.slice(last));
+}
+/* which lines of newText are new compared to oldText (simple line diff) */
+function addedLines(oldText, newText) {
+  const a = oldText.split('\n'), b = newText.split('\n'), n = a.length, m = b.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const added = new Set(); let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else { added.add(j); j++; }
+  }
+  while (j < m) { added.add(j); j++; }
+  return added;
+}
+
+/* ---------- syntax colors ---------- */
+const KW = new Set(['const', 'let', 'var', 'function', 'return', 'if', 'else', 'new', 'for']);
+function hlJS(line) {
+  let code = line, com = '';
+  const i = line.indexOf('//');
+  if (i >= 0) { code = line.slice(0, i); com = line.slice(i); }
+  const out = tok(code, /("(?:[^"\\]|\\.)*")|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)(?=\()|([A-Za-z_$][\w$]*)/g, (m) => {
+    if (m[1]) return '<span class="s">' + esc(m[1]) + '</span>';
+    if (m[2]) return '<span class="nn">' + m[2] + '</span>';
+    const w = m[3] || m[4];
+    if (KW.has(w)) return '<span class="k">' + w + '</span>';
+    if (m[3]) return '<span class="f">' + w + '</span>';
+    return w;
+  });
+  return out + (com ? '<span class="c">' + esc(com) + '</span>' : '');
+}
+function hlHTML(line) {
+  return tok(line, /<[^>]*>/g, (m) => {
+    const t = m[0];
+    const mm = t.match(/^<(\/?)(!?[\w-]+)([\s\S]*?)(\/?)>$/);
+    if (!mm) return esc(t);
+    const attrs = tok(mm[3], /([\w-]+)(=)("[^"]*")/g, (a) => '<span class="a">' + a[1] + '</span>=<span class="s">' + esc(a[3]) + '</span>');
+    return '<span class="p">&lt;' + mm[1] + '</span><span class="k">' + mm[2] + '</span>' + attrs + '<span class="p">' + mm[4] + '&gt;</span>';
+  });
+}
+function cssVal(v) {
+  return tok(v, /("[^"]*")|(#[0-9a-fA-F]{3,8}\b)|(-?\b\d+(?:\.\d+)?(?:px|em|%|s|deg)?)/g, (x) => {
+    if (x[1]) return '<span class="s">' + esc(x[1]) + '</span>';
+    return '<span class="nn">' + (x[2] || x[3]) + '</span>';
+  });
+}
+function hlCSS(line) {
+  let m = line.match(/^(\s*)([^{}]*?)(\s*)\{(.*)\}(.*)$/);
+  if (m) {
+    const props = tok(m[4], /([\w-]+)(\s*:)|("[^"]*")|(#[0-9a-fA-F]{3,8}\b)|(-?\b\d+(?:\.\d+)?(?:px|em|%|s|deg)?)/g, (x) => {
+      if (x[1]) return '<span class="a">' + x[1] + '</span>' + x[2];
+      if (x[3]) return '<span class="s">' + esc(x[3]) + '</span>';
+      return '<span class="nn">' + (x[4] || x[5]) + '</span>';
+    });
+    return m[1] + '<span class="f">' + esc(m[2]) + '</span>' + m[3] + '{' + props + '}' + esc(m[5]);
+  }
+  m = line.match(/^(\s*)([^{}]+?)(\s*)\{\s*$/);
+  if (m) return m[1] + '<span class="f">' + esc(m[2]) + '</span>' + m[3] + '{';
+  m = line.match(/^(\s*)([\w-]+)(\s*:\s*)(.*?)(;?)$/);
+  if (m) return m[1] + '<span class="a">' + m[2] + '</span>' + m[3] + cssVal(m[4]) + m[5];
+  return esc(line);
+}
+function hl(name, line, idx) {
+  if (name.endsWith('.js')) return hlJS(line);
+  if (name.endsWith('.html')) return hlHTML(line);
+  if (name.endsWith('.css')) return hlCSS(line);
+  if (name.endsWith('.csv')) return idx === 0 ? '<span class="k">' + esc(line) + '</span>' : tok(line, /,/g, () => '<span class="p">,</span>');
+  if (name === '.env') {
+    if (line.startsWith('#')) return '<span class="c">' + esc(line) + '</span>';
+    const m = line.match(/^([^=]+)=(.*)$/);
+    return m ? '<span class="f">' + esc(m[1]) + '</span>=<span class="s">' + esc(m[2]) + '</span>' : esc(line);
+  }
+  if (name === '.gitignore') return line.startsWith('#') ? '<span class="c">' + esc(line) + '</span>' : '<span class="s">' + esc(line) + '</span>';
+  return esc(line);
+}
+
+/* ---------- state ---------- */
+let S, aiTask = null, toastTimer = null;
+/* the Guide's "Welcome" page: the start screen's text, shown read-only when you press Back from the tips page */
+function welcomeSnap() {
+  const card = $('startcard');
+  return { step: 'welcome', mode: 'read', title: card.querySelector('h2').textContent, nodes: [...card.querySelectorAll('p')].map((p) => p.cloneNode(true)) };
+}
+function freshState() {
+  const base = { 'index.html': SRC.idx0, 'style.css': SRC.css0, 'game.js': SRC.game0, '.gitignore': SRC.ign0 };
+  return {
+    step: 'tips', tour: -1, started: false, guideEver: false, mode: 'read', hl: [], tab: 'codespace',
+    working: { ...base }, head: { ...base },
+    remote: { 'index.html': SRC.idx1, 'style.css': SRC.css1, 'game.js': SRC.game1, '.gitignore': SRC.ign0 },
+    behind: 1, ahead: 0,
+    ftabs: ['game.js'], active: 'game.js', flash: {},
+    panel: 'files', panelOpen: window.innerWidth > 760,
+    unlock: { pull: false, commit: false, push: false },
+    busy: null, msg: '', previewDirty: false,
+    seen: {}, aiLog: [], hist: [welcomeSnap()], view: null,   // hist = every Guide page already left, in order; view = index being looked at advance: null, live: null,
+    guideHidden: true, guideNew: false
+  };
+}
+const FLOW = ['pull', 'ai', 'ignore', 'commit', 'push'];
+const ORDER = ['welcome', 'tips', 'explore', ...FLOW, 'finish'];
+/* Guide pages in the whole activity: Welcome, tips, Look around, Pull question, Pull try-it, AI,
+   Private question, .gitignore try-it, Commit, Push question, Push try-it, final page.
+   Update this if pages are added or removed. */
+const TOTAL_PAGES = 12;
+/* Quick tour on the Guide's first page ("How to use the Guide"). Each tip is added to the list
+   as the student clicks Next tip, and the part of the Guide it talks about is highlighted (hl). */
+const TIPS = [
+  { hl: ['gtitle'], text: ['This is your Guide. It stays open on the right side of the browser while you work, on both tabs. Your instructions and questions show up here.'] },
+  { hl: ['gctl'], text: ['The <span class="ic">×</span> button in the top right corner of the Guide closes it. To bring it back, click the Guide button at the top right of the browser.'] },
+  { hl: ['gsteps'], text: ['The bar near the top of the Guide shows your progress. It fills in as you finish each page.'] },
+  { hl: ['gBack', 'gNext'], text: ['The buttons along the bottom of the Guide move between pages. Next is greyed out when there is something to do first.', 'When the Guide is explaining something, the rest of the screen dims. When it asks you to try something, the screen lights up.'] }
+];
+const LABEL = { pull: 'Pull', ai: 'AI', ignore: 'Private', commit: 'Commit', push: 'Push' };
+
+function rules() { return (S.working['.gitignore'] || '').split('\n').map((x) => x.trim()).filter((x) => x && !x.startsWith('#')); }
+function isIgnored(n) { return n !== '.gitignore' && rules().includes(n); }
+function changes() {
+  const out = [];
+  Object.keys(S.working).sort().forEach((n) => {
+    if (isIgnored(n)) return;
+    if (!(n in S.head)) out.push([n, 'U']);
+    else if (S.working[n] !== S.head[n]) out.push([n, 'M']);
+  });
+  return out;
+}
+function snapshotTracked() {
+  const o = {};
+  Object.keys(S.working).forEach((n) => { if (!isIgnored(n)) o[n] = S.working[n]; });
+  return o;
+}
+function newLineSet(name) {
+  if (isIgnored(name)) return null;
+  if (S.flash[name]) return S.flash[name];
+  const text = S.working[name] || '';
+  if (!(name in S.head)) return new Set(text.split('\n').map((_, i) => i));
+  if (text === S.head[name]) return null;
+  return addedLines(S.head[name], text);
+}
+
+/* ---------- toast + confetti ---------- */
+function toast(t) {
+  const el = $('toast'); el.textContent = t; el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+}
+function confetti() {
+  for (let i = 0; i < 16; i++) {
+    const l = h('span', { class: 'lemon', 'aria-hidden': 'true' }, '🍋');
+    l.style.left = (Math.random() * 95) + '%';
+    l.style.animationDelay = (Math.random() * 0.8) + 's';
+    $('content').append(l);
+    setTimeout(() => l.remove(), 3800);
+  }
+}
+
+/* ---------- browser chrome ---------- */
+function renderChrome() {
+  $('tabCode').classList.toggle('on', S.tab === 'codespace');
+  $('tabPrev').classList.toggle('on', S.tab === 'preview');
+  $('tabCode').classList.toggle('glow', S.tab === 'preview' && wantSC());
+  $('tabPrev').classList.toggle('glow', !!(S.started && S.guideEver && S.tab !== 'preview' && (S.step === 'explore' && S.seen.file && !S.seen.preview || S.step === 'pull' && S.seen.pulled && !S.advance || S.step === 'ai' && S.seen.aiDone && !S.advance)));
+  $('pdot').hidden = !(S.previewDirty && S.tab !== 'preview');
+  $('url').textContent = S.tab === 'codespace' ? 'github.com/codespaces/lemonade-stand' : 'lemonade-stand-3000.app.github.dev';
+  $('codespace').hidden = S.tab !== 'codespace';
+  const pane = $('previewPane'); pane.hidden = S.tab !== 'preview';
+  if (S.tab === 'preview') {
+    const doc = previewDoc(), f = $('pframe');
+    // New code: swap in a fresh frame. (Changing srcdoc on a frame that was hidden left it blank
+    // until the second visit in Chrome.)
+    if (f._doc !== doc) { const nf = f.cloneNode(false); nf.srcdoc = doc; nf._doc = doc; f.replaceWith(nf); }
+    S.previewDirty = false; $('pdot').hidden = true;
+  }
+  updateDim();
+  const attention = S.started && S.guideEver && S.guideHidden && S.guideNew;
+  $('guideBtn').classList.toggle('glow', !!(S.started && !S.guideEver || attention));
+  $('guideBtn').classList.toggle('off', S.guideHidden && S.started);
+  $('gdot').hidden = !attention;
+}
+function setTab(t) {
+  if (S.step === 'explore') { if (t === 'preview') S.seen.preview = true; else if (S.seen.preview) S.seen.back = true; }
+  if (S.step === 'pull' && S.seen.pulled && t === 'preview' && !S.advance) { S.advance = () => go('ai'); S.stepDone = true; }
+  if (S.step === 'ai' && S.seen.aiDone && t === 'preview' && !S.advance) { S.advance = finishAI; S.stepDone = true; }
+  S.tab = t; renderAll(); fillExplore();
+}
+/* the "Look around" checklist: ticks off as the student does each thing, then unlocks Next */
+const EXPLORE = [
+  ['file', 'Open a file from the Files list on the left. It shows up in the code editor.'],
+  ['preview', 'Click the “Lemonade Stand” tab at the top to see the game running. Remember how it looks. It will change soon.'],
+  ['back', 'Click the “Codespace” tab to come back to the code.']
+];
+function fillExplore() {
+  const ul = $('todo'); if (!ul || S.step !== 'explore') return;
+  ul.innerHTML = '';
+  EXPLORE.forEach(([k, t]) => ul.append(h('li', { class: S.seen[k] ? 'ok' : '' }, h('span', { class: 'mk' }, S.seen[k] ? '✓' : ''), h('span', {}, t))));
+  if (!S.stepDone && EXPLORE.every(([k]) => S.seen[k])) {
+    S.stepDone = true; S.advance = () => go('pull');
+    addToCard(nextBlock('Nice. Press Next to begin Step 1.'));
+  }
+}
+$('tabCode').onclick = () => setTab('codespace');
+$('tabPrev').onclick = () => setTab('preview');
+
+/* ---------- code editor rendering ---------- */
+/* turn on a Source Control button; if that panel is already open, switch to Files so the
+   Guide's "click the highlighted Source Control button" doesn't close it instead */
+function unlockSC(k) { S.unlock[k] = true; if (S.panel === 'sc') S.panel = 'files'; }
+function wantSC() { const u = S.unlock; return u.pull || u.commit || u.push; }
+function aiReady() { return !!(aiTask && !aiTask.finished); }
+function renderActivity() {
+  $('actSC').classList.toggle('locked', !wantSC());
+  $('actAI').classList.toggle('locked', !aiReady());
+  $('actFiles').classList.toggle('on', S.panelOpen && S.panel === 'files');
+  $('actSC').classList.toggle('on', S.panelOpen && S.panel === 'sc');
+  $('actAI').classList.toggle('on', S.panelOpen && S.panel === 'ai');
+  $('actSC').classList.toggle('glow', wantSC() && !(S.panelOpen && S.panel === 'sc'));
+  $('actAI').classList.toggle('glow', !!aiTask && !aiTask.sent && !(S.panelOpen && S.panel === 'ai'));   // only until the message is sent
+  const n = changes().length;
+  $('badge').hidden = n === 0; $('badge').textContent = n;
+}
+function btn(label, cls, onclick, id) {
+  const b = h('button', { class: 'btn big ' + cls + ' glow', type: 'button', onclick });
+  b.id = 'b_' + id;
+  b.textContent = S.busy === id ? S.busyLabel : label;
+  if (S.busy) b.disabled = true;
+  return b;
+}
+function renderSide() {
+  const side = $('side');
+  side.hidden = !S.panelOpen;
+  const lookFiles = !!(S.step === 'explore' && !S.seen.file);
+  const lookIgnore = !!(S.step === 'ignore' && S.seen.ignWait && !S.advance);   // "open .gitignore" after the AI changed it
+  side.classList.toggle('sidehl', lookFiles && S.panelOpen && S.panel === 'files');
+  $('actFiles').classList.toggle('glow', (lookFiles || lookIgnore) && !(S.panelOpen && S.panel === 'files'));
+  side.innerHTML = '';
+  if (!S.panelOpen) return;
+  if (S.panel === 'files') {
+    side.append(h('div', { class: 'side-h' }, 'FILES'), h('div', { class: 'root' }, '📂 lemonade-stand'));
+    const names = Object.keys(S.working).sort((a, b) => (b.endsWith('/') - a.endsWith('/')) || a.localeCompare(b));
+    const ch = Object.fromEntries(changes());
+    names.forEach((n) => {
+      const ign = isIgnored(n);
+      side.append(h('button', { class: 'frow' + (S.active === n ? ' sel' : '') + (ign ? ' ign' : '') + (lookIgnore && n === '.gitignore' ? ' glow' : ''), type: 'button', onclick: () => { S.seen.file = true; openFile(n); fillExplore(); } },
+        h('span', {}, (n.endsWith('/') ? '📁 ' : '') + n),
+        ign ? h('span', { class: 'ign-tag' }, 'ignored') : (ch[n] ? h('span', { class: 'st ' + ch[n], title: ch[n] === 'M' ? 'Changed' : 'New' }, ch[n]) : null)));
+    });
+  } else if (S.panel === 'sc') {
+    side.append(h('div', { class: 'side-h' }, 'SOURCE CONTROL'));
+    const parts = [];
+    if (S.behind > 0) parts.push('GitHub has ' + S.behind + ' newer change than this editor.');
+    if (S.ahead > 0) parts.push(S.ahead + ' saved commit' + (S.ahead > 1 ? 's are' : ' is') + ' not on GitHub yet.');
+    if (changes().length > 0) parts.push('You have changes that are not saved in a commit yet.');
+    if (!parts.length) parts.push('Your editor and GitHub match.');
+    side.append(h('div', { class: 'scstat' }, parts.join(' ')));
+    if (S.unlock.pull) side.append(btn('⬇ Pull', 'green', doPull, 'pull'));
+    const ch = changes();
+    side.append(h('div', { class: 'chg' }, 'CHANGES (' + ch.length + ')'));
+    if (!ch.length) side.append(h('div', { class: 'hint' }, 'No changes right now.'));
+    ch.forEach(([n, st]) => side.append(h('button', { class: 'crow', type: 'button', onclick: () => openFile(n) }, h('span', {}, n), h('span', { class: 'st ' + st }, st))));
+    if (S.unlock.commit) {
+      const input = h('input', { id: 'msg', type: 'text', placeholder: 'Type a message…', value: S.msg, 'aria-label': 'Commit message' });
+      input.addEventListener('input', () => { S.msg = input.value; });
+      side.append(h('div', { class: 'commitbox' }, h('label', { for: 'msg' }, 'Describe what changed'), input));
+      side.append(btn('✔ Commit', '', doCommit, 'commit'));
+    }
+    if (S.unlock.push) side.append(btn('⬆ Push', 'blue', doPush, 'push'));
+    const ig = Object.keys(S.working).filter(isIgnored).length;
+    if (ig) side.append(h('div', { class: 'hint' }, ig + ' ignored file' + (ig > 1 ? 's are' : ' is') + ' left out.'));
+  } else {
+    side.append(h('div', { class: 'side-h' }, 'AI AGENT'));
+    side.append(h('p', { class: 'sidenote' }, 'Describe a change in plain words. The AI agent writes the code for you.'));
+    const chat = h('div', { class: 'aichat' });
+    S.aiLog.forEach((m) => {
+      const b = h('div', { class: 'bub ' + m.kind });
+      if (m.items) b.append(h('b', {}, 'Done! Here is what I did:'), h('ul', {}, m.items.map((c) => h('li', {}, '✔ ' + c))));
+      else b.textContent = m.text;
+      chat.append(b);
+    });
+    side.append(chat);
+    const typing = aiTask && !aiTask.sent;   // the message types itself in once the panel is open
+    if (typing) startTyping();
+    const active = typing && aiTask.shown >= aiTask.prompt.length;   // Send works once it's all written
+    side.append(h('div', { id: 'aiprompt', class: 'aiprompt' + (typing ? (active ? '' : ' typing') : ' empty') }, typing ? aiTask.prompt.slice(0, aiTask.shown) : 'Ask the AI to change your project…'));
+    const send = h('button', { class: 'btn big blue' + (active ? ' glow' : ''), type: 'button', onclick: sendAI }, 'Send');
+    if (!active) send.disabled = true;
+    side.append(send);
+    chat.scrollTop = chat.scrollHeight;
+  }
+}
+function previewDoc() {
+  const w = S.working;
+  return w['index.html']
+    .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + w['style.css'] + '</style>')
+    .replace('<script src="game.js"><\/script>', () => '<script>' + w['game.js'].replace(/<\/script/g, '<\\/script') + '<\/script>');
+}
+function renderEditor() {
+  const tabs = $('ftabs'); tabs.innerHTML = '';
+  S.ftabs.forEach((n) => tabs.append(h('button', { class: 'ftab' + (S.active === n ? ' on' : ''), type: 'button', onclick: () => openFile(n) }, n)));
+  const view = $('view'); view.innerHTML = '';
+  const name = S.active;
+  if (name.endsWith('/')) {
+    view.append(h('div', { class: 'big-msg' }, '📁 ' + name, h('br'), 'This folder holds about 12,000 files of downloaded code. It is too big to show here.'));
+    return;
+  }
+  if (name === 'suppliers.csv' || name === '.env') view.append(h('div', { class: 'banner' }, '🔒 Practice file: everything in this project is made up.'));
+  const text = S.working[name] || '';
+  const added = newLineSet(name);
+  const code = h('div', { class: 'code' });
+  text.split('\n').forEach((ln, i) => {
+    const isNew = added && added.has(i) && ln.trim() !== '';
+    code.append(h('div', { class: 'l' + (isNew ? ' new' : '') }, h('span', { class: 'n' }, String(i + 1)), h('span', { class: 't', html: hl(name, ln, i) || ' ' })));
+  });
+  view.append(code);
+}
+function renderAll() { renderChrome(); renderActivity(); renderSide(); renderEditor(); renderGuide(); }
+
+function openFile(n) {
+  if (S.step === 'ignore' && S.seen.ignWait && n === '.gitignore' && !S.advance) { S.advance = finishAI; S.stepDone = true; }
+  if (!S.ftabs.includes(n)) S.ftabs.push(n);
+  S.active = n; S.tab = 'codespace'; renderAll();
+}
+function togglePanel(p) {
+  if (S.panelOpen && S.panel === p) S.panelOpen = false; else { S.panel = p; S.panelOpen = true; }
+  renderAll();
+}
+$('actFiles').onclick = () => togglePanel('files');
+function lockedToast() { toast('🔒 Locked for now. The Guide will tell you when to use this.'); }
+$('actSC').onclick = () => (wantSC() || (S.panelOpen && S.panel === 'sc') ? togglePanel('sc') : lockedToast());
+$('actAI').onclick = () => (aiReady() || (S.panelOpen && S.panel === 'ai') ? togglePanel('ai') : lockedToast());
+
+/* ---------- Guide panel (right side, like a browser extension) ---------- */
+function showGuide(show) {
+  S.guideHidden = !show;
+  if (show) S.guideNew = false;
+  $('guide').hidden = !show;
+  renderChrome();
+}
+$('guideBtn').onclick = () => {
+  if (!S.guideEver) { S.guideEver = true; $('callout').hidden = true; setLock(); showGuide(true); renderAll(); return; }
+  showGuide(S.guideHidden);   // open -> close, closed -> open
+};
+$('gClose').onclick = () => showGuide(false);
+/* ---------- quick tour tips (on the Guide's first page) ---------- */
+function nextTip() {
+  if (S.tour >= TIPS.length - 1) { endTour(); return; }
+  S.tour++; S.hl = TIPS[S.tour].hl; fillTipList(); renderGuide();
+}
+function endTour() {
+  S.tour = null; S.hl = []; S.stepDone = true; fillTipList();
+  S.advance = () => go('explore');
+  addToCard(nextBlock('Press Next to continue.'));
+}
+/* the list on the Guide's first page: tips shown so far. The current tip is dark and earlier ones
+   are faded, with one centered button under the list until the tips are done. */
+function fillTipList() {
+  const ol = $('tiplist'), nav = $('tipnav'); if (!ol) return;
+  const n = S.tour == null ? TIPS.length : S.tour + 1;
+  ol.innerHTML = '';
+  TIPS.slice(0, n).forEach((t, i) => ol.append(h('li', { class: S.tour != null && i < S.tour ? 'old' : '', html: t.text.join(' ') })));
+  $('tipintro').classList.toggle('old', S.tour != null && S.tour >= 0);
+  nav.innerHTML = ''; nav.hidden = S.tour == null;
+  if (S.tour == null) return;
+  nav.append(h('button', { class: 'btn sm green', type: 'button', onclick: nextTip }, S.tour === -1 ? 'Show the first tip ▶' : S.tour === TIPS.length - 1 ? 'I’m ready ✓' : 'Next tip ▶'));
+  const gm = $('gmain'), below = nav.getBoundingClientRect().bottom - gm.getBoundingClientRect().bottom;
+  if (below > 0) gm.scrollTop += below + 8;   // keep the button in view as the list grows
+}
+function renderGuide() {
+  const sn = S.view != null ? S.hist[S.view] : null;   // a page we are looking back at
+  const shown = sn ? sn.step : S.step;
+  // Progress counts Guide pages. Every page already left is done; the current page counts once its
+  // Next is unlocked (or Finish is pressed). TOTAL_PAGES must match the number of pages in the flow.
+  const liveWrong = !!$('glive').querySelector('[data-q][data-ok="0"]');
+  const doneN = S.hist.length + ((S.step !== 'finish' && S.advance && !liveWrong) || S.finished ? 1 : 0);   // the last page fills on Finish
+  const pct = Math.round(100 * Math.min(doneN, TOTAL_PAGES) / TOTAL_PAGES);
+  const gs = $('gsteps');
+  if (!gs.firstChild) gs.append(h('div', { class: 'pbar', role: 'progressbar', 'aria-label': 'Progress', 'aria-valuemin': '0', 'aria-valuemax': '100' }, h('div', { class: 'pfill' })));
+  gs.firstChild.setAttribute('aria-valuenow', pct);
+  gs.firstChild.firstChild.style.width = pct + '%';
+  $('gstep').textContent = 'Page ' + ((sn ? S.view : S.hist.length) + 1) + ' of ' + TOTAL_PAGES;
+  // body
+  if (sn) {
+    $('gh').textContent = sn.title;
+    $('glive').hidden = true; $('grev').hidden = false;
+    $('grev').innerHTML = '';
+    $('grev').append(h('div', { class: 'review' }, sn.nodes));
+  } else {
+    $('gh').textContent = S.live ? S.live.title : '';
+    $('glive').hidden = false; $('grev').hidden = true; $('grev').innerHTML = '';
+  }
+  // nav
+  const backTo = sn ? S.view - 1 : S.hist.length - 1;
+  $('gBack').disabled = backTo < 0;
+  $('gBack').textContent = backTo >= 0 && S.hist[backTo].step === 'welcome' ? '◀ Welcome' : '◀ Back';
+  // questions mark themselves data-q with data-ok="1" only while the right answer is selected
+  const wrongQ = (sn ? $('grev') : $('glive')).querySelector('[data-q][data-ok="0"]');
+  $('gNext').disabled = !(sn || S.advance) || !!wrongQ;
+  const finishBtn = !sn && S.step === 'finish';
+  $('gNext').textContent = finishBtn ? (S.finished ? 'Done ✓' : 'Finish 🍋') : 'Next ▶';
+  ['gtitle', 'gctl', 'gsteps', 'gBack', 'gNext'].forEach((id) => $(id).classList.toggle('hl', !sn && S.hl.includes(id)));
+  updateDim();
+}
+$('gBack').onclick = () => { const to = S.view != null ? S.view - 1 : S.hist.length - 1; if (to >= 0) { S.view = to; renderGuide(); } };
+$('gNext').onclick = () => {
+  if (S.view != null) { S.view = S.view + 1 < S.hist.length ? S.view + 1 : null; renderGuide(); return; }
+  if (S.advance) { const f = S.advance; S.advance = null; f(); }
+};
+/* Show a new Guide page. The page being left is saved to S.hist so Back can show it
+   (noHistory: replace the current page without saving it, used by the "try again" links). */
+function setCard(chip, title, nodes, mode, noHistory) {
+  if (S.live && !noHistory) S.hist.push({ step: S.live.step, mode: S.mode, title: S.live.title, nodes: [...$('glive').childNodes] });
+  S.live = { chip, title, step: S.step }; S.mode = mode || 'read';
+  const b = $('glive'); b.innerHTML = ''; b.append(...nodes.flat().filter(Boolean));
+  S.view = null;
+  if (S.started && S.guideHidden) S.guideNew = true;
+  $('gmain').scrollTop = 0;
+  renderGuide(); renderChrome();
+}
+function addToCard(...nodes) {
+  $('glive').append(...nodes.flat().filter(Boolean));
+  if (S.started && S.guideHidden) S.guideNew = true;
+  renderGuide(); renderChrome();
+  $('gmain').scrollTop = $('gmain').scrollHeight;
+}
+/* After an action is done: fade what is already on the page, then add the result below it */
+function addResult(nodes, redo) {
+  [...$('glive').children].forEach((c) => c.classList.add('past'));
+  addToCard(...nodes, redo && h('div', { class: 'redo' }, h('button', { class: 'linkbtn', type: 'button', onclick: redo.fn }, redo.label)));
+}
+function nextBlock(text) { return h('div', { class: 'next' }, '👉 ' + text); }
+/* One page in two parts: the intro first (screen dimmed) with its own Next button inside the page.
+   That button fades the intro, adds the try-it instructions below it, and lights the screen up. */
+function introThenTry(chip, title, intro, tryPart, onStart) {
+  const inPageNext = h('div', { class: 'inpage-next' }, h('button', { class: 'btn sm green', type: 'button', onclick: () => {
+    inPageNext.remove();
+    [...$('glive').children].forEach((c) => c.classList.add('past'));
+    S.mode = 'act';
+    addToCard(...tryPart());
+    onStart(); renderAll();
+  } }, 'Next ▶'));
+  setCard(chip, title, [...intro(), inPageNext]);
+}
+function tryPage(title, nodes, setup) {
+  setCard(S.live.chip, title, nodes, 'act');
+  if (setup) setup();
+  renderAll();
+}
+function updateDim() {
+  const reading = (S.view != null ? S.hist[S.view].mode : S.mode) === 'read';   // an earlier page dims the way it did the first time
+  // During the tips page, everything but the Guide stays dimmed, even when the Guide is closed.
+  // Whenever the screen is dimmed, the Guide button is dimmed too while the Guide is open,
+  // and stays bright while the Guide is closed.
+  const tipsPhase = S.step === 'tips' && S.tour != null;
+  const guideOpen = !S.guideHidden;
+  const on = S.started && (!S.guideEver || tipsPhase || (guideOpen && reading));
+  $('guideBtn').classList.toggle('gbdim', !!(S.started && S.guideEver && guideOpen));
+  $('browser').classList.toggle('dimmed', !!on);
+  $('browser').classList.toggle('locktips', S.step === 'tips' && S.tour != null);
+  $('browser').classList.toggle('lockread', !!(S.started && S.guideEver && (reading || S.view != null)));   // earlier pages never unlock the editor
+}
+function choiceQuestion(prompt, options, onRight, grid) {
+  const box = h('div', { 'data-q': '', 'data-ok': '0' });
+  box.append(h('p', { class: 'q' }, prompt));
+  const opts = h('div', { class: 'opts' + (grid ? ' grid' : '') });
+  box.append(opts);
+  const fb = h('div', { class: 'fb', hidden: '' });
+  let done = false;
+  options.forEach((o) => {
+    const b = h('button', { class: 'opt', type: 'button' }, o.t);
+    b.onclick = () => {
+      opts.querySelectorAll('.opt').forEach((x) => x.classList.remove('good', 'bad'));   // only the latest answer is colored
+      fb.hidden = false; box.dataset.ok = o.ok ? '1' : '0';
+      if (o.ok) {
+        b.classList.add('good');
+        fb.className = 'fb good'; fb.innerHTML = '<b>Yes.</b> ' + o.why;
+        if (!done) { done = true; onRight(); }
+      } else {
+        b.classList.add('bad');
+        fb.className = 'fb bad'; fb.innerHTML = '<b>A common mix-up.</b> ' + o.why + ' Try another answer.';
+      }
+      renderGuide();
+      $('gmain').scrollTop = $('gmain').scrollHeight;
+    };
+    opts.append(b);
+  });
+  box.append(fb);
+  return box;
+}
+
+/* ---------- the AI panel (left side) ---------- */
+/* Start an AI request. The student opens the AI panel themselves (its button is highlighted);
+   then the message types itself into the box, fast, and Send turns on. */
+function runAI(task) {
+  aiTask = { ...task, sent: false, applied: false, shown: 0 };
+  S.tab = 'codespace'; renderAll();
+}
+function startTyping() {
+  const t = aiTask;
+  if (t.timer || t.shown >= t.prompt.length) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t.shown = t.prompt.length; return; }
+  t.timer = setInterval(() => {
+    if (aiTask !== t || t.sent) { clearInterval(t.timer); t.timer = null; return; }
+    t.shown = Math.min(t.prompt.length, t.shown + 3);
+    const box = $('aiprompt'); if (box) box.textContent = t.prompt.slice(0, t.shown);
+    if (t.shown >= t.prompt.length) { clearInterval(t.timer); t.timer = null; if (S.panelOpen && S.panel === 'ai') renderSide(); }
+  }, 20);
+}
+function sendAI() {
+  if (!aiTask || aiTask.sent) return;
+  aiTask.sent = true; aiTask.logLen = S.aiLog.length;
+  S.aiLog.push({ kind: 'me', text: aiTask.prompt }, { kind: 'bot', text: 'Working on it…', typing: true });
+  renderAll();
+  const t = aiTask;
+  setTimeout(() => {
+    S.aiLog = S.aiLog.filter((m) => !m.typing);
+    S.aiLog.push({ kind: 'bot', items: t.items });
+    t.pre = { working: { ...S.working }, ftabs: [...S.ftabs], active: S.active };
+    t.apply(); t.applied = true; S.previewDirty = true;
+    if (t.after) t.after();
+    renderAll();
+  }, 1100);
+}
+/* "Try the AI again": undo what the AI just did and show the try-it page again */
+function redoAI(tryNodes) {
+  const t = aiTask; if (!t || !t.pre) return;
+  Object.assign(S, { working: { ...t.pre.working }, ftabs: [...t.pre.ftabs], active: t.pre.active });
+  S.aiLog.length = t.logLen; S.flash = {}; S.previewDirty = true; S.advance = null; S.stepDone = false; S.seen.aiDone = false;
+  t.sent = false; t.applied = false; t.shown = 0;
+  const [title, nodes] = tryNodes();
+  setCard(S.live.chip, title, nodes, 'act', true);
+  S.tab = 'codespace'; S.panel = 'files'; S.panelOpen = window.innerWidth > 760; renderAll();
+}
+function finishAI() {
+  if (!aiTask || !aiTask.applied) return;
+  const t = aiTask; aiTask = null;
+  S.tab = 'codespace'; S.panel = 'files'; S.panelOpen = window.innerWidth > 760; renderAll(); t.then();
+}
+
+/* ---------- Git actions (simulated) ---------- */
+function busy(id, label, ms, fn) {
+  S.busy = id; S.busyLabel = label; renderSide();
+  setTimeout(() => { S.busy = null; fn(); }, ms);
+}
+function flashFile(name, oldText, newText) {
+  S.flash[name] = addedLines(oldText, newText);   // stays until the student moves to the next step (see go)
+}
+function pullTry() {
+  return ['Let’s try it: pull', [
+    h('p', {}, 'Now you will do the pull yourself.'),
+    nextBlock('Click the highlighted Source Control button on the left, then press Pull. Source Control is where you move work between your editor and GitHub.')
+  ]];
+}
+/* "Try the pull again": put the editor back the way it was before the pull and show the try-it page again */
+function redoPull() {
+  const p = S.prePull; if (!p) return;
+  Object.assign(S, { working: { ...p.working }, head: { ...p.head }, ftabs: [...p.ftabs], active: p.active });
+  S.behind = 1; S.flash = {}; S.previewDirty = true; S.advance = null; S.stepDone = false; S.seen.pulled = false; S.tab = 'codespace';
+  S.panel = 'files'; S.panelOpen = window.innerWidth > 760;   // so "click Source Control, then Pull" fits again
+  const [title, nodes] = pullTry();
+  setCard(S.live.chip, title, nodes, 'act', true);
+  S.unlock.pull = true; renderAll();
+}
+function doPull() {
+  busy('pull', 'Pulling…', 900, () => {
+    S.prePull = { working: { ...S.working }, head: { ...S.head }, ftabs: [...S.ftabs], active: S.active };
+    const olds = { ...S.working };
+    Object.assign(S.working, S.remote); Object.assign(S.head, S.remote);
+    ['game.js', 'index.html', 'style.css'].forEach((n) => flashFile(n, olds[n], S.working[n]));
+    S.behind = 0; S.unlock.pull = false; S.previewDirty = true;
+    S.active = 'game.js'; if (!S.ftabs.includes('game.js')) S.ftabs.push('game.js');
+    S.seen.pulled = true;   // Next unlocks once they open the Lemonade Stand tab (see setTab)
+    toast('✓ Pulled 1 change from GitHub');
+    renderAll();
+    addResult([
+      h('div', { class: 'fb good' }, h('b', {}, 'Done! '), 'The green lines in the code came from GitHub. Remember that you don’t need to understand the code.'),
+      nextBlock('Click the “Lemonade Stand” tab to see what changed: customers now walk up, and there is a cups-sold counter. Then press Next.')
+    ], { label: '↺ Try the pull again', fn: redoPull });
+  });
+}
+function doCommit() {
+  const msg = S.msg.trim();
+  if (!msg) { const i = $('msg'); i.classList.add('shake'); i.focus(); setTimeout(() => i.classList.remove('shake'), 400); toast('Type a message first'); return; }
+  busy('commit', 'Committing…', 800, () => {
+    S.head = snapshotTracked(); S.ahead += 1; S.unlock.commit = false; S.msg = '';
+    const vague = msg.split(/\s+/).length < 3;
+    S.advance = () => go('push'); S.stepDone = true;
+    renderAll(); toast('✓ Committed');
+    addResult([h('div', { class: 'fb good' }, h('b', {}, 'Saved! '), 'A commit is a snapshot of your project, kept in this editor. ' + (vague ? 'Tip: a message that says what changed, like “Added weather to the game,” helps when you look back later.' : 'Your message will help you remember what changed when you look back later.')), nextBlock('Press Next to continue.')]);
+  });
+}
+function doPush() {
+  busy('push', 'Pushing…', 1000, () => {
+    S.remote = { ...S.head }; S.ahead = 0; S.unlock.push = false;
+    renderAll(); toast('✓ Pushed to GitHub'); go('finish');
+  });
+}
+
+/* ---------- the steps ---------- */
+function go(step) {
+  S.stepDone = false;
+  S.step = step; S.advance = null; S.view = null; S.hl = []; S.flash = {};
+  STEPS[step]();
+  renderAll();
+}
+const AFTER = () => addToCard(nextBlock('Press Next to continue.'));
+const STEPS = {
+  tips() {
+    setCard('Tips', 'How to use the Guide', [
+      h('p', { id: 'tipintro' }, 'Before you start, here are a few quick tips for using this Guide.'),
+      h('ol', { class: 'recap', id: 'tiplist' }),
+      h('div', { id: 'tipnav' }),
+      S.tour == null && nextBlock('Press Next to continue.')
+    ]);
+    fillTipList();
+    S.hl = S.tour != null && S.tour >= 0 ? TIPS[S.tour].hl : [];
+    if (S.tour == null) { S.advance = () => go('explore'); S.stepDone = true; }
+  },
+  explore() {
+    setCard('Explore', 'Look around', [
+      h('p', {}, 'Before you start, take a minute to look around. Nothing you click here changes the project.'),
+      h('ul', { class: 'todo', id: 'todo' }),
+      h('p', {}, 'The AI and Source Control buttons on the left are locked for now. The Guide will tell you when to use them.')
+    ], 'act');
+    fillExplore();
+  },
+  pull() {
+    setCard('Step 1', 'Get the latest version', [
+      h('p', {}, 'Yesterday, you finished a change on another computer and pushed it to GitHub. Today, this editor still shows the old version.'),
+      choiceQuestion('What do you do to get the newer version into this editor?', [
+        { t: 'Commit', ok: false, why: 'A commit saves a snapshot of your work inside the editor. There is nothing new here to save, and a commit does not bring anything in from GitHub.' },
+        { t: 'Pull', ok: true, why: 'A pull brings changes from GitHub into your editor. The project is already here. It is just out of date. Clone sounds similar, but a clone makes a brand-new copy of a project, usually the first time you get it into an editor. A pull updates a copy you already have.' },
+        { t: 'Clone', ok: false, why: 'A clone makes a brand-new copy of a project, usually the first time you get it into an editor. This editor already has the project, so a clone is not needed. You only need to bring your copy up to date, and that is what a pull does.' },
+        { t: 'Push', ok: false, why: 'A push sends your commits from the editor to GitHub. Here it is the other way around: the newer version is on GitHub, and your editor is behind.' }
+      ], () => {
+        S.advance = () => tryPage(...pullTry(), () => unlockSC('pull'));
+        AFTER(); renderGuide();
+      }, true)
+    ]);
+  },
+  ai() {
+    const title = 'Ask the AI for a feature';
+    const intro = () => [
+      h('p', {}, 'In a real project, you can describe a change in plain words and an AI agent will write the code for you. In this code editor, the AI agent lives in the AI panel on the left.'),
+      h('p', {}, 'Next, you will ask it to add a new feature to the lemonade stand.')
+    ];
+    const tryPart = () => [
+      nextBlock('Click the highlighted AI button on the left. When the message is written for you, press Send.')
+    ];
+    const aiTry = () => [title, [...intro().map((n) => { n.classList.add('past'); return n; }), ...tryPart()]];   // used by "Try the AI again"
+    introThenTry('Step 2', title, intro, tryPart, () => runAI(task));
+    const task = ({
+      prompt: 'Add a weather feature to my lemonade stand. Hot days should bring more customers. Use a weather service, and keep my supplier list in a file.',
+      items: ['Changed game.js: hot days now bring more customers', 'Changed index.html and style.css: added a sun and a temperature', 'Added .env: holds the key for the weather service', 'Added suppliers.csv: your supplier list', 'Installed weather tools: they downloaded into a new node_modules folder'],
+      apply() {
+        S.working['game.js'] = SRC.game2; S.working['index.html'] = SRC.idx2; S.working['style.css'] = SRC.css2;
+        S.working['.env'] = SRC.env; S.working['suppliers.csv'] = SRC.csv; S.working['node_modules/'] = '';
+      },
+      after() {
+        S.seen.aiDone = true;   // Next unlocks once they open the Lemonade Stand tab (see setTab)
+        addResult([
+          h('div', { class: 'fb good' }, h('b', {}, 'Done! '), 'The AI’s reply in the panel on the left lists what it changed. New and changed lines are green in the code. You don’t need to understand them.'),
+          h('p', { style: 'margin-top:9px' }, 'The AI also added some new files. A U next to a file in the file tab means it is new, and an M means it changed.'),
+          nextBlock('Click the “Lemonade Stand” tab to see how the game changed: there is now a sun and a temperature, and hot days bring more customers. Then press Next.')
+        ], { label: '↺ Try the AI again', fn: () => redoAI(aiTry) });
+      },
+      then() { S.active = 'game.js'; go('ignore'); }
+    });
+  },
+  ignore() {
+    const items = [['game.js', 'M'], ['index.html', 'M'], ['style.css', 'M'], ['suppliers.csv', 'U'], ['.env', 'U'], ['node_modules/', 'U']];
+    const correct = new Set(['suppliers.csv', '.env', 'node_modules/']);
+    const why = {
+      'game.js': 'This is your project’s code. It belongs on GitHub.',
+      'index.html': 'This is part of your project’s code. It belongs on GitHub.',
+      'style.css': 'This is part of your project’s code. It belongs on GitHub.',
+      'suppliers.csv': 'It lists ID numbers that look like Social Security numbers. Private data like this should stay off GitHub.',
+      '.env': 'It holds an API key, which works like a password. Keep it off GitHub.',
+      'node_modules/': 'The slash at the end means it is a folder. It holds thousands of downloaded files that can be downloaded again, so there is no reason to store them on GitHub.'
+    };
+    // Each click colors the item (green = should stay off, red = belongs on GitHub) and shows why
+    // right under the item that was just clicked. Next unlocks once exactly the right three are checked.
+    let done = false;
+    const list = h('div', { class: 'checks', 'data-q': '', 'data-ok': '0' });
+    const status = h('div', { class: 'fb', hidden: '' });
+    const boxes = items.map(([n, st]) => {
+      const cb = h('input', { type: 'checkbox' });
+      const lab = h('label', { class: 'chk' }, cb, h('span', { class: 'fn2' }, n));
+      const fb = h('div', { class: 'fb chkfb', hidden: '' });
+      list.append(lab, fb);
+      return { n, cb, lab, fb };
+    });
+    // Once exactly the right three are checked, an in-page Next appears (the bottom-bar Next stays grey).
+    // Pressing it shows the "found all three" message in the yellow box and unlocks the bottom-bar Next.
+    const startIgnoreTry = () => tryPage('Let’s try it: keep them off GitHub', [
+      h('p', {}, 'Now ask the AI to leave those files out of GitHub. It does this by updating a special file called .gitignore.'),
+      nextBlock('Click the highlighted AI button on the left. When the message is written, press Send.')
+    ], () => {
+      runAI({
+        prompt: 'Add the files that shouldn’t go on GitHub to my .gitignore file.',
+        items: ['Updated .gitignore: it now lists suppliers.csv, .env, and node_modules/'],
+        apply() { S.working['.gitignore'] = SRC.ign1; },
+        after() {   // then they open .gitignore to see the change (see openFile)
+          S.seen.ignWait = true;
+          addResult([
+            h('div', { class: 'fb good' }, h('b', {}, 'Done! '), 'The AI added those three files to .gitignore. In the Files list, they are now marked “ignored,” so they will be left out when you save and send your work.'),
+            nextBlock('Open .gitignore from the Files list to see the three new lines. Then press Next.')
+          ]);
+        },
+        then() { go('commit'); }
+      });
+    });
+    const inPageNext = h('div', { class: 'inpage-next', hidden: '' }, h('button', { class: 'btn sm green', type: 'button', onclick: () => {
+      done = true; S.advance = startIgnoreTry; S.stepDone = true; update();
+    } }, 'Next ▶'));
+    const doneBox = h('div', { class: 'next', hidden: '' },
+      h('p', { style: 'margin:0 0 8px' }, h('b', {}, 'You found all three. '), 'Even in a private repository, private data should never be pushed. Your other files will be saved to GitHub, so never put private information like passwords or API keys in them.'),
+      '👉 Press Next to continue.');
+    const update = () => {
+      boxes.forEach((b) => {
+        const ok = correct.has(b.n), on = b.cb.checked;
+        b.lab.classList.toggle('good', on && ok); b.lab.classList.toggle('bad', on && !ok);
+        b.fb.hidden = !on;   // each checked item keeps its feedback
+        if (!b.fb.hidden) { b.fb.className = 'fb chkfb ' + (ok ? 'good' : 'bad'); b.fb.innerHTML = ''; b.fb.append(h('b', {}, ok ? 'Yes. ' : 'A common mix-up. '), why[b.n] + (ok ? '' : ' Uncheck it.')); }
+      });
+      const wrong = boxes.some((b) => b.cb.checked && !correct.has(b.n));
+      const found = boxes.filter((b) => b.cb.checked && correct.has(b.n)).length;
+      const allRight = !wrong && found === correct.size;
+      list.dataset.ok = allRight ? '1' : '0';
+      status.hidden = wrong || found === 0 || allRight;
+      status.className = 'fb'; status.textContent = 'Good so far. There is more to find.';
+      inPageNext.hidden = !allRight || done;
+      doneBox.hidden = !allRight || !done;
+      renderGuide();   // Next follows whether the right three are checked right now
+      if (allRight) $('gmain').scrollTop = $('gmain').scrollHeight;
+    };
+    boxes.forEach((b) => b.cb.addEventListener('change', update));
+    setCard('Step 3', 'Keep some files off GitHub', [
+      h('p', { class: 'q' }, 'Which of these files should be kept off GitHub? Select all that apply.'),
+      h('div', { class: 'tip', style: 'margin:0 0 6px' }, h('b', {}, 'Hint'), 'Look at each file’s name. Could it hold information that shouldn’t be saved to GitHub?'),
+      list, status, inPageNext, doneBox
+    ], 'act');
+    S.panel = 'files'; S.panelOpen = true;
+  },
+  commit() {
+    S.msg = '';
+    S.panel = 'files';
+    introThenTry('Step 4', 'Save a snapshot',
+      () => [h('p', {}, 'Your changes are ready to be saved as a commit. A commit is a snapshot of your project with a short message about what changed. Later, you can look back at these snapshots.')],
+      () => [
+        h('p', {}, 'Write a short message about what changed. For example: “Added weather to the game.” You can write it however you like.'),
+        nextBlock('Click the highlighted Source Control button on the left, type your message, and press Commit.')
+      ],
+      () => unlockSC('commit'));
+  },
+  push() {
+    setCard('Step 5', 'Send it to GitHub', [
+      h('p', {}, 'Your work is committed in this editor.'),
+      choiceQuestion('Is your work on GitHub yet?', [
+        { t: 'Yes, committing sends it to GitHub.', ok: false, why: 'A commit only saves a snapshot inside your editor.' },
+        { t: 'No. A commit stays in the editor until you push it.', ok: true, why: 'Your commit is saved only in this editor for now. Pushing is what sends your commits to GitHub.' },
+        { t: 'Yes, the AI agent put it on GitHub.', ok: false, why: 'The AI agent only changes the files in your editor. It does not send anything to GitHub.' },
+        { t: 'Not until I pull.', ok: false, why: 'A pull goes the other direction, from GitHub into your editor.' }
+      ], () => {
+        AFTER();
+        S.advance = () => tryPage('Let’s try it: push', [
+          h('p', {}, 'Now send your commit to GitHub.'),
+          nextBlock('Click the highlighted Source Control button on the left, then press Push.')
+        ], () => unlockSC('push'));
+        renderGuide();
+      })
+    ]);
+  },
+  finish() {
+    // The bottom-bar button reads "Finish" here. Pressing it drops the lemons and adds a closing message.
+    S.advance = () => {
+      S.finished = true; S.stepDone = true; confetti();
+      addToCard(h('div', { class: 'fb good' }, h('b', {}, 'You’re all done! '), 'You can close this practice editor and keep going with the assignment.'));
+    };
+    setCard('Done', '🍋 You made the full trip', [
+      h('p', {}, 'Here is the loop you just practiced:'),
+      h('ol', { class: 'recap' },
+        h('li', {}, h('b', {}, 'Pull'), ' to bring GitHub’s newer changes into the editor.'),
+        h('li', {}, 'Keep private and downloaded files off GitHub with a ', h('b', {}, '.gitignore'), ' file.'),
+        h('li', {}, h('b', {}, 'Commit'), ' to save a snapshot of your work.'),
+        h('li', {}, h('b', {}, 'Push'), ' to send your commits to GitHub.'))
+    ]);
+  }
+};
+
+/* ---------- start ---------- */
+/* Start screen -> Start -> only the Guide button works (callout points at it) -> opening the Guide
+   shows "How to use the Guide" and plays the tips once, adding each one to that page's list.
+   Back from the tips page shows the start screen's text in the Guide ("Welcome"). */
+function start() {
+  S = freshState(); aiTask = null;
+  $('toast').hidden = true; $('start').hidden = false; $('callout').hidden = true; $('startBtn').textContent = 'Start'; setLock();
+  document.querySelectorAll('.lemon').forEach((x) => x.remove());
+  $('guide').hidden = true;
+  $('glive').innerHTML = '';
+  go('tips');
+}
+function setLock() {
+  const b = $('browser');
+  b.classList.toggle('lockall', !$('start').hidden);
+  b.classList.toggle('lockguide', $('start').hidden && !S.guideEver);
+}
+$('startBtn').onclick = () => {
+  S.started = true; $('start').hidden = true; setLock();
+  if (!S.guideEver) $('callout').hidden = false;
+  renderAll();
+};
+$('startBtn').disabled = true;
+loadProject().then(() => { $('startBtn').disabled = false; start(); }).catch((err) => {
+  $('startcard').innerHTML = '<h2>Could not load the project files</h2><p>' + esc(String(err.message || err)) + '</p><p>This page reads the code from the <b>project/</b> folder, so it has to be opened from a local server (for example the VS Code <b>Live Server</b> extension), not by double-clicking the file.</p>';
+});
+</script>
+</body>
+</html>
