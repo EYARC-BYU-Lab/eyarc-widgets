@@ -1,636 +1,476 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>EYARC · Music App Architecture</title>
-  <style>
-    :root{
-      --ink:#2e2a3b;
-      --ink-2:#4d4a59;
-      --muted:#7f7a8c;
-      --soft-text:#9d98aa;
-      --paper:#fffdf7;
-      --panel:#ffffff;
-      --page:#f5f2e9;
-      --line:#e8e2d2;
-      --line-strong:#ddd3bc;
-      --ey-yellow:#ffe600;
-      --ey-yellow-soft:#fff7b8;
-      --ey-yellow-wash:#fffbe2;
-      --success:#2f8f5b;
-      --success-soft:#edf8f1;
-      --danger:#b5504d;
-      --danger-soft:#fff4f1;
-      --shadow:0 18px 48px rgba(47,42,59,.09);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
-      font-size:14px;
-      color:var(--ink);
-      background:var(--page);
-    }
-    *{box-sizing:border-box}
-    body{margin:0}
-    button{font:inherit;cursor:pointer}
-    button:focus-visible, summary:focus-visible{
-      outline:3px solid rgba(255,230,0,.65);
-      outline-offset:2px;
-    }
-    .wrap{max-width:980px;margin:30px auto;padding:0 20px}
-    .internal{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-    .internal-label{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--soft-text);text-transform:uppercase}
-    .stages{display:flex;gap:5px;padding:4px;border:1px solid var(--line);background:rgba(255,255,255,.55);border-radius:10px;backdrop-filter:blur(6px)}
-    .stage{border:0;background:transparent;color:#8f899f;padding:8px 12px;border-radius:7px;font-size:11px;font-weight:700}
-    .stage.selected{background:#fff;box-shadow:0 2px 8px rgba(47,42,59,.08);color:var(--ink)}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EYARC · Music App Widgets</title>
+<style>
+:root{
+  --bg:#f4f2ec;
+  --paper:#fffdf9;
+  --ink:#20222a;
+  --muted:#616878;
+  --line:#e5e3dc;
+  --line-strong:#d6d1c5;
+  --yellow:#ffe600;
+  --yellow-deep:#f2d200;
+  --green:#5fd6a2;
+  --green-deep:#21936a;
+  --blue:#8dc1ff;
+  --red:#ff9b90;
+  --shadow:0 24px 60px rgba(27,34,49,.08);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+  color:var(--ink);
+  background:radial-gradient(circle at top left, #fff8ca 0, transparent 22%), linear-gradient(180deg,#f6f4ef 0%,#f1efe8 100%);
+}
+main{max-width:1280px;margin:auto;padding:28px 22px 46px}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #80aff1;outline-offset:3px}
+button:disabled{cursor:default;opacity:.58}
+.preview{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-bottom:18px;color:var(--muted);font-size:13px
+}
+.preview button{
+  border:1px solid var(--line-strong);background:#fff;border-radius:999px;padding:9px 14px;
+  color:#404756;font-weight:700;transition:.18s
+}
+.preview button.active{background:#222733;color:#fff;border-color:#222733}
+.scene{
+  background:rgba(255,255,255,.76);
+  border:1px solid #ebe7dc;
+  border-radius:28px;
+  padding:24px;
+  box-shadow:var(--shadow);
+  backdrop-filter: blur(8px);
+}
+.stage-copy{max-width:760px;margin-bottom:20px}
+.stage-kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 11px;border-radius:999px;background:#fff7ca;border:1px solid #f0e19d;
+  font-size:12px;font-weight:800;color:#615400;letter-spacing:.02em
+}
+.stage-copy h1{margin:12px 0 8px;font-size:clamp(28px,4vw,40px);line-height:1.03;letter-spacing:-1.4px}
+.stage-copy p{margin:0;color:var(--muted);font-size:16px;max-width:720px}
+.help-strip{
+  margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;
+  display:flex;gap:14px;align-items:flex-start;box-shadow:0 8px 22px rgba(27,34,49,.04)
+}
+.help-strip .dot{width:12px;height:12px;border-radius:999px;background:var(--yellow);box-shadow:0 0 0 6px #fff7ca;flex:none;margin-top:4px}
+.help-strip strong{display:block;margin-bottom:4px;font-size:14px}
+.help-strip p{margin:0;color:#596170}
+.pill-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pill{padding:9px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;color:#495161}
 
-    .frame{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
-    .top{padding:24px 28px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-    .eyebrow{font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#8c8698}
-    .heading{margin:7px 0 5px;font-size:24px;letter-spacing:-.6px;color:var(--ink)}
-    .subtitle{font-size:12px;line-height:1.55;color:var(--muted);max-width:520px}
-    .mark{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:linear-gradient(145deg,var(--ey-yellow),#fff7ae);border:1px solid #f2e27d;color:#443f00;font-size:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.player-shell{
+  max-width:670px;margin:auto;background:#161920;color:#fafbfd;border-radius:28px;overflow:hidden;
+  box-shadow:0 28px 80px rgba(15,18,24,.25)
+}
+.player-top{
+  padding:24px 24px 22px;
+  background:linear-gradient(135deg,#38405a 0%,#212633 55%,#171a21 100%);
+  display:flex;gap:18px;align-items:center
+}
+.album{
+  width:112px;height:112px;border-radius:22px;overflow:hidden;flex:none;
+  background:linear-gradient(145deg,#f8e27a 0%,#efae6d 42%,#7c659b 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px rgba(0,0,0,.16);
+  display:grid;place-items:center;position:relative
+}
+.album::after{content:"";position:absolute;inset:12px;border-radius:18px;border:1px solid rgba(255,255,255,.18)}
+.album svg{width:86%;height:86%}
+.player-meta .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:#d6dae5;font-weight:800}
+.player-meta h2{margin:4px 0 6px;font-size:34px;line-height:1;letter-spacing:-1.6px}
+.player-meta .sub{font-size:13px;color:#d1d5df;max-width:280px}
+.player-body{padding:22px 24px 26px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.primary{
+  border:0;border-radius:14px;background:var(--yellow);color:#1e2027;
+  padding:13px 18px;font-weight:800;display:inline-flex;align-items:center;gap:10px;
+  box-shadow:0 10px 24px rgba(255,230,0,.18)
+}
+.primary:hover:not(:disabled){background:#f7df00}
+.secondary{border:1px solid var(--line-strong);background:#fff;color:#313641;border-radius:14px;padding:11px 14px;font-weight:700}
+.count{color:#cbd0dc;font-size:13px}
+.track-head,.track{display:grid;grid-template-columns:28px minmax(0,1fr) 50px;gap:10px;align-items:center}
+.track-head{padding:18px 0 8px;color:#aeb4c1;font-size:11px;border-bottom:1px solid rgba(255,255,255,.12)}
+.track{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);animation:rise .32s both}
+.track:last-child{border-bottom:0}
+.track .n,.track time{font-size:12px;color:#b4b9c7}
+.track b{display:block;font-size:14px;line-height:1.3}
+.track small{display:block;color:#b1b6c4;font-size:12px;margin-top:2px}
+.empty-state{
+  min-height:180px;display:grid;place-items:center;text-align:center;color:#b9bfcc;padding:20px
+}
+.empty-inner{max-width:320px}
+.empty-inner strong{display:block;color:#f3f5f8;font-size:16px;margin-bottom:5px}
+.front-note{
+  margin-top:14px;padding:13px 14px;border-radius:14px;
+  background:#332527;color:#ffcec8;border:1px solid rgba(255,168,158,.18);font-size:14px
+}
+.front-note.ok{background:#1f332a;color:#cbffe8;border-color:#315d4b}
 
-    .tabrow{display:flex;gap:30px;border-bottom:1px solid #efe8d8;padding:0 28px;margin-top:22px}
-    .tab{display:flex;align-items:center;gap:9px;border:0;background:none;color:#8e8898;border-bottom:2px solid transparent;padding:14px 0 15px;margin-bottom:-1px;font-size:13px;font-weight:800;transition:.18s}
-    .tab.active{color:var(--ink);border-color:var(--ey-yellow)}
-    .tab.locked{opacity:.42;filter:blur(.85px);cursor:not-allowed}
-    .tab .tiny{font-size:11px;opacity:.72}
+.page-grid-2{display:grid;grid-template-columns:minmax(0,1.1fr) 72px minmax(0,.95fr);gap:18px;align-items:center}
+.page-grid-3{display:grid;grid-template-columns:minmax(290px,1.1fr) 90px minmax(250px,.8fr) 90px minmax(280px,.95fr);gap:16px;align-items:center}
+.caption{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7a8291;margin-bottom:9px}
+.bridge-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.bridge-copy{font-size:12px;color:#6c7381;text-align:center;max-width:160px}
+.broken-link,.live-link{
+  position:relative;width:100%;height:70px;display:flex;align-items:center;justify-content:center
+}
+.broken-link::before,.broken-link::after,
+.live-link::before,.live-link::after{
+  content:"";position:absolute;top:50%;width:38%;height:4px;border-radius:999px;transform:translateY(-50%)
+}
+.broken-link::before{left:0;background:#d9dce4}
+.broken-link::after{right:0;background:#d9dce4}
+.broken-link .snap{
+  width:32px;height:32px;border-radius:999px;background:#fff;border:2px solid #e6a79f;color:#cf6756;
+  display:grid;place-items:center;font-size:18px;box-shadow:0 8px 20px rgba(0,0,0,.06)
+}
+.live-link::before,.live-link::after{background:linear-gradient(90deg,#d7dce4,#d7dce4)}
+.live-link.active::before,.live-link.active::after{background:linear-gradient(90deg,#f2d400,#f7eb77)}
+.packet{
+  position:absolute;top:50%;transform:translate(-50%,-50%);
+  padding:6px 10px;border-radius:999px;background:#1f2633;color:#fff;font-size:11px;font-weight:800;
+  box-shadow:0 10px 22px rgba(0,0,0,.12);opacity:0;white-space:nowrap
+}
+.packet.show{opacity:1}
+.packet.req{background:#283041}
+.packet.sql{background:#534217;color:#fff8cc}
+.packet.res{background:#1b5e46}
+.packet.right{animation:travelRight 1.1s ease-in-out infinite}
+.packet.left{animation:travelLeft 1.1s ease-in-out infinite}
+@keyframes travelRight{0%{left:18%;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:82%;opacity:0}}
+@keyframes travelLeft{0%{left:82%;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:18%;opacity:0}}
 
-    .body{padding:24px 28px 28px;min-height:480px;background:linear-gradient(180deg,#fff,#fffefb)}
-    .section-title{font-size:12px;font-weight:800;color:var(--ink);letter-spacing:.18px}
-    .section-desc{font-size:12px;line-height:1.58;color:var(--muted);margin:6px 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 18px 32px rgba(27,34,49,.05)}
+.card-head{padding:18px 18px 12px;border-bottom:1px solid #eeeae0;display:flex;justify-content:space-between;align-items:end;gap:10px}
+.card-head strong{font-size:18px;letter-spacing:-.03em}
+.card-head span{font-size:12px;color:#7b8390}
+.card-body{padding:18px}
+.db-art{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.cylinder{width:78px;height:64px;position:relative;flex:none}
+.cylinder::before,.cylinder::after{content:"";position:absolute;left:0;right:0;border-radius:50%}
+.cylinder::before{top:0;height:18px;background:linear-gradient(180deg,#fff4a4,#f3d200);border:1px solid #e7ce4d}
+.cylinder::after{bottom:0;height:18px;background:linear-gradient(180deg,#f2d200,#d2b300);border:1px solid #d9bf3c}
+.cyl-mid{position:absolute;left:0;right:0;top:9px;bottom:9px;background:linear-gradient(180deg,#ffe861,#f2d200);border-left:1px solid #dfc442;border-right:1px solid #dfc442}
+.cyl-line{position:absolute;left:7px;right:7px;height:1px;background:rgba(108,90,0,.18)}
+.cyl-line.l1{top:24px}.cyl-line.l2{top:35px}.cyl-line.l3{top:46px}
+.store-copy strong{display:block;font-size:15px;margin-bottom:2px}
+.store-copy p{margin:0;color:#666f7c;font-size:13px}
+.table-shell{border:1px solid #ece7dd;border-radius:16px;overflow:auto;background:#fff}
+.table-shell table{width:100%;border-collapse:collapse;text-align:left;font-size:12px;white-space:nowrap}
+.table-shell th{background:#f7f5ef;color:#707887;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:10px}
+.table-shell th,.table-shell td{padding:11px 12px;border-bottom:1px solid #efebe2}
+.table-shell td:first-child{color:#7d8593}
+.db-empty{text-align:center;padding:40px 12px;color:#767f8f}
+.sqlbox{margin-top:14px;background:#232734;color:#edf0f6;border-radius:16px;overflow:hidden}
+.sqlcap{padding:10px 14px;background:#2f3442;font-size:11px;color:#cfd5df;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.sqlcode{padding:14px;font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;max-height:220px;overflow:auto;white-space:pre-wrap}
+.full{width:100%;justify-content:center;margin-top:14px}
 
-    .music{border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
-    .music-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;background:linear-gradient(180deg,#fffef8,#fbf8ef);border-bottom:1px solid #efe8d8}
-    .playlist-title{display:flex;align-items:center;gap:12px}
-    .cover{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#2f2a3a,#4d465d);color:var(--ey-yellow);font-size:23px}
-    .playname{font-weight:800;font-size:16px;letter-spacing:-.25px;color:var(--ink)}
-    .playmeta{font-size:11px;color:var(--soft-text);margin-top:4px}
+.api-shell{background:linear-gradient(180deg,#fffdf9 0%,#fffefc 100%)}
+.api-core{
+  min-height:232px;border-radius:22px;position:relative;
+  background:radial-gradient(circle at center, #fff7ca 0%, #fffdf3 42%, #ffffff 66%);
+  border:1px solid #efe7c2;display:grid;place-items:center;padding:24px
+}
+.api-orbit{position:relative;width:190px;height:190px}
+.api-orbit::before{content:"";position:absolute;inset:18px;border-radius:999px;border:1px dashed #eadc8e}
+.api-orbit::after{content:"";position:absolute;inset:40px;border-radius:999px;border:1px dashed #f0e7ba}
+.api-hub{
+  position:absolute;inset:56px;border-radius:999px;background:linear-gradient(180deg,#222836,#11161f);
+  display:grid;place-items:center;color:#fff;font-weight:900;letter-spacing:.08em;box-shadow:0 18px 36px rgba(17,22,31,.18)
+}
+.api-satellite{
+  position:absolute;width:42px;height:42px;border-radius:999px;background:#fff;border:1px solid #e5dec0;
+  display:grid;place-items:center;color:#6d5d08;font-size:18px;box-shadow:0 8px 20px rgba(0,0,0,.06)
+}
+.api-satellite.req{left:-2px;top:74px}
+.api-satellite.sql{right:-2px;top:74px}
+.api-satellite.json{left:74px;bottom:-2px}
+.api-status{
+  margin-top:16px;padding:14px 15px;border-radius:16px;background:#fff;border:1px solid #ede7dc
+}
+.api-status strong{display:block;margin-bottom:4px}
+.api-status p{margin:0;color:#646c79;font-size:14px}
+.timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.t-step{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 13px;min-height:120px;transition:.18s}
+.t-step .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:999px;background:#f2f4f7;color:#6c7380;font-size:12px;font-weight:900;margin-bottom:10px}
+.t-step strong{display:block;font-size:14px;line-height:1.28;margin-bottom:6px}
+.t-step p{margin:0;color:#6b7382;font-size:13px;line-height:1.45}
+.t-step.active{border-color:#e4d03a;background:#fffce8;box-shadow:0 0 0 3px rgba(255,230,0,.15)}
+.t-step.done{border-color:#b9e5d2;background:#f7fffb}
+.t-step.done .num{background:#dff7eb;color:#1d7c57}
+.code-chip{display:inline-flex;align-items:center;gap:8px;margin-top:9px;padding:7px 10px;border-radius:999px;background:#f4f6f8;color:#48505f;font:12px ui-monospace,SFMono-Regular,Consolas,monospace;max-width:100%;overflow:auto}
+.reset-row{margin-top:18px;display:flex;justify-content:flex-end}
+.subtle-btn{border:0;background:transparent;color:#68717f;text-decoration:underline;font-size:13px}
+.callout{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px 16px}
+.callout strong{display:block;margin-bottom:5px}.callout p{margin:0;color:#616978}
+.summary-line{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.summary-badge{padding:7px 11px;border-radius:999px;background:#f5f6f8;color:#4f5664;font-size:12px;border:1px solid #e8ebf0}
+.hidden{display:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media (max-width:1080px){
+  .page-grid-3{grid-template-columns:1fr;gap:14px}
+  .bridge-wrap{display:none}
+  .timeline{grid-template-columns:1fr 1fr}
+}
+@media (max-width:880px){
+  .page-grid-2{grid-template-columns:1fr;gap:14px}
+  .player-shell{max-width:none}
+}
+@media (max-width:640px){
+  main{padding:14px}
+  .scene{padding:16px;border-radius:22px}
+  .player-top{padding:18px;align-items:flex-start}
+  .album{width:86px;height:86px;border-radius:18px}
+  .player-meta h2{font-size:28px}
+  .timeline{grid-template-columns:1fr}
+  .help-strip{padding:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
 
-    .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.18s}
-    .btn:hover{background:#23202e;border-color:#23202e}
-    .btn.secondary{background:#fff;color:var(--ink);border-color:var(--line-strong)}
-    .btn.secondary:hover{background:#fcfaf2}
-    .btn.gold{background:var(--ey-yellow);color:#312d00;border-color:#f0dc54}
-    .btn.gold:hover{background:#ffe131;border-color:#ebd43a}
-    .btn:disabled{opacity:.58;cursor:not-allowed}
+.instruction{margin:0 0 22px;font-size:18px;letter-spacing:-.2px;color:#303640}.db-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.feedback{max-width:670px;margin:18px auto 0;padding:14px 0;border-top:1px solid #dedbd1}.feedback p{margin:5px 0 0;color:#596170}.network-scroll{overflow:auto;margin:0 0 12px}.network{display:block;width:100%;min-width:660px;height:auto}.flow-action{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 0;margin:0 0 24px;border-block:1px solid #e5e3dc;min-height:100px}.flow-action strong{font-size:18px}.flow-action p{margin:3px 0 8px;color:#596170}.flow-action code{font:13px ui-monospace,monospace;color:#505d71}.flow-action button{flex:none}.json-view{max-height:170px;overflow:auto;background:#232734;color:#edf0f6;padding:12px;border-radius:8px;font-size:12px}.caption{letter-spacing:0;text-transform:none;font-size:14px;color:#48505d}.scene{padding:24px 28px}.front-note{margin-top:12px}.player-meta h2{font-size:clamp(24px,3vw,34px)}@media(max-width:760px){.db-layout{grid-template-columns:1fr}.flow-action{align-items:flex-start;flex-direction:column}.scene{padding:16px}}@media(prefers-reduced-motion:reduce){.moving-dot{display:none}}
 
-    .empty{min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
-    .empty-icon{width:48px;height:48px;border-radius:14px;background:#f6f1e5;color:#968f77;display:grid;place-items:center;font-size:22px;margin-bottom:13px}
-    .empty-title{font-size:14px;font-weight:800;color:#595368}
-    .empty-note{font-size:12px;color:#9891a2;margin-top:5px;max-width:310px;line-height:1.6}
-
-    .notice{display:flex;gap:10px;align-items:flex-start;border:1px solid #f0d1cf;background:var(--danger-soft);border-radius:10px;margin:15px 17px;padding:12px 13px;color:var(--danger)}
-    .notice strong{font-size:12px}
-    .notice p{margin:4px 0 0;font-size:11px;line-height:1.5;color:#966d6a}
-
-    .songrow{display:grid;grid-template-columns:24px minmax(0,1.7fr) minmax(0,1fr) 65px;gap:12px;align-items:center;padding:11px 20px;border-bottom:1px solid #f2eee4;font-size:12px;opacity:0;transform:translateY(6px);animation:fadeSong .35s ease forwards}
-    .songrow:last-child{border-bottom:0}
-    .songrow .num{color:#aba4b5}
-    .songrow strong{font-weight:750}
-    .songrow small{display:block;margin-top:3px;font-size:10px;color:#908999}
-    .songrow .genre{color:#6e687a}
-    .songrow .duration{text-align:right;color:#8d8697;font-variant-numeric:tabular-nums}
-    @keyframes fadeSong{to{opacity:1;transform:none}}
-
-    .hint{margin-top:16px;color:#686173;background:var(--ey-yellow-wash);border:1px solid #f2ebba;padding:12px 14px;border-radius:10px;font-size:11px;line-height:1.65}
-
-    .database-head,.api-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
-    .tag{display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;font-size:10px;font-weight:800;background:var(--success-soft);color:var(--success)}
-    .tag.gray{background:#f4f1e9;color:#7c7588}
-    .status{font-size:11px;color:var(--muted)}
-
-    .table-shell{border:1px solid var(--line);border-radius:12px;overflow-x:auto;background:#fff}
-    table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
-    th{background:#fbf8f1;padding:12px 14px;font-size:10px;text-transform:uppercase;letter-spacing:.55px;color:#8d8596}
-    td{padding:12px 14px;font-size:12px;border-top:1px solid #f0ebe0;color:#4f495f}
-    td:first-child{font-variant-numeric:tabular-nums;color:#938da0}
-    .dbempty{text-align:center;padding:42px 12px;color:#9992a2;font-size:12px}
-
-    .sqlbox,.codebox{background:#302b3c;border-radius:12px;color:#f0ecf7;overflow:hidden;margin-top:16px}
-    .codecap{background:#3c364a;padding:11px 15px;font-size:10px;color:#c5bfce;letter-spacing:.4px;display:flex;justify-content:space-between}
-    .code{padding:16px 18px;font:12px/1.85 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-    .kw{color:#ffe87d}
-    .str{color:#b9efcd}
-
-    .api-shell{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);gap:18px;align-items:start}
-    .flow-card,.preview-card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fff,#fffdf8)}
-    .flow-card{padding:18px}
-    .preview-card{padding:16px}
-    .journey-banner{display:inline-flex;align-items:center;gap:8px;background:var(--ey-yellow-wash);border:1px solid #f1eaa9;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:800;color:#5a5430;margin-bottom:14px}
-    .journey-title{font-size:18px;font-weight:800;letter-spacing:-.35px;color:var(--ink);margin-bottom:5px}
-    .journey-sub{font-size:12px;line-height:1.58;color:var(--muted);margin-bottom:18px}
-
-    .visual-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:center}
-    .flow-node{position:relative;border:1px solid var(--line);border-radius:16px;background:#fff;padding:14px 12px;min-height:138px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;transition:.3s}
-    .flow-node .node-icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:21px;background:#f7f2e6;color:#635d43;margin-bottom:10px}
-    .flow-node .node-label{font-size:13px;font-weight:800;color:var(--ink)}
-    .flow-node .node-copy{margin-top:6px;font-size:11px;line-height:1.45;color:#8b8594}
-    .flow-node .node-pill{margin-top:8px;font-size:10px;font-weight:800;padding:4px 8px;border-radius:999px;background:#f5f2eb;color:#8b8395}
-    .flow-node.active{border-color:#e7d654;background:#fffdf1;box-shadow:0 0 0 3px rgba(255,230,0,.22);transform:translateY(-1px)}
-    .flow-node.done{border-color:#cce7d7;background:#fbfffc}
-    .flow-node.active .node-icon{background:linear-gradient(145deg,var(--ey-yellow),#fff3a2);color:#4b4300}
-    .flow-node.done .node-icon{background:#edf8f1;color:var(--success)}
-
-    .flow-connector{height:3px;border-radius:999px;background:#ece6d8;position:relative;overflow:hidden}
-    .flow-connector::after{content:"";position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--ey-yellow),#f1dd5a);transition:width .5s ease}
-    .flow-connector.active::after,.flow-connector.done::after{width:100%}
-
-    .visual-grid{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr);align-items:center;gap:0}
-
-    .journey-copy{margin-top:18px;border:1px solid #efe7d4;background:#fbf8f0;border-radius:14px;padding:14px 15px}
-    .journey-step-kicker{font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:#a097aa;margin-bottom:4px}
-    .journey-step-title{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:5px}
-    .journey-step-text{font-size:12px;line-height:1.6;color:var(--muted)}
-
-    .journey-actions{margin-top:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-
-    .preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-    .preview-title{font-size:12px;font-weight:800;color:var(--ink)}
-    .preview-sub{font-size:11px;color:var(--soft-text)}
-    .screen-frame{border:1px solid var(--line);background:#fff;border-radius:14px;overflow:hidden}
-    .screen-topbar{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#fcfaf4;border-bottom:1px solid #efe8d8}
-    .screen-dots{display:flex;gap:5px}
-    .screen-dots span{width:7px;height:7px;border-radius:999px;background:#ddd5c4}
-    .screen-title{font-size:10px;font-weight:800;color:#8e8797;text-transform:uppercase;letter-spacing:.7px}
-    .screen-body{padding:12px;min-height:244px;background:linear-gradient(180deg,#fff,#fffefb)}
-    .mini-state{padding:18px 12px;text-align:center;border:1px dashed #ece4d1;border-radius:12px;color:#9a93a4;font-size:11px;background:#fffcf4}
-    .mini-row{display:grid;grid-template-columns:18px minmax(0,1fr) 42px;gap:8px;padding:9px 0;border-bottom:1px solid #f4f0e6;font-size:11px;opacity:.25;transition:.25s}
-    .mini-row:last-child{border-bottom:0}
-    .mini-row.on{opacity:1}
-    .mini-row strong{display:block;font-size:11px;color:#464052}
-    .mini-row small{display:block;color:#8e8797;margin-top:2px}
-    .mini-row .n{color:#a9a2b2}
-    .mini-row .t{font-variant-numeric:tabular-nums;color:#8c8596;text-align:right}
-
-    .details{margin-top:16px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-    .details summary{padding:14px;background:#fcfaf4;cursor:pointer;font-size:12px;font-weight:800;color:#5d576a}
-    .details .codebox{margin:0;border-radius:0}
-
-    .bottom{padding:14px 28px;background:#fbfaf6;border-top:1px solid #eee7d9;display:flex;justify-content:space-between;align-items:center;gap:12px}
-    .bottom span{font-size:11px;color:#8c8696}
-    .bottom strong{color:#635d71}
-    .hidden{display:none !important}
-
-    @media (max-width:860px){
-      .api-shell{grid-template-columns:1fr}
-    }
-    @media (max-width:740px){
-      .visual-grid{grid-template-columns:1fr;gap:10px}
-      .flow-connector{height:28px;width:3px;justify-self:center}
-      .flow-connector::after{width:100%;height:0;transition:height .45s ease}
-      .flow-connector.active::after,.flow-connector.done::after{height:100%}
-    }
-    @media (max-width:580px){
-      .wrap{margin:12px auto;padding:0 10px}
-      .top{padding:18px 17px 0}
-      .tabrow{padding:0 17px;gap:22px}
-      .body{padding:20px 15px}
-      .heading{font-size:20px}
-      .music-header{padding:14px}
-      .songrow{grid-template-columns:16px minmax(0,1fr) 56px;gap:8px;padding:12px}
-      .songrow .genre{display:none}
-      .bottom{padding:12px 15px;flex-direction:column;align-items:flex-start}
-    }
-
-    /* Database insert feedback */
-    .db-reveal{animation:dbReveal .55s ease both}
-    @keyframes dbReveal{from{opacity:0;transform:translateY(5px);background:#fff7b8}to{opacity:1;transform:none;background:transparent}}
-    .query-running{animation:retryPulse .8s ease infinite}
-    #dbCount{transition:background .3s,color .3s}
-    /* Motion and simplified architecture diagram */
-    .tabrow{position:relative;gap:30px}
-    .tab{border-bottom-color:transparent!important}
-    .tabrow::after{content:"";position:absolute;bottom:-1px;left:var(--indicator-x,28px);width:var(--indicator-width,80px);height:3px;background:var(--ey-yellow);border-radius:3px 3px 0 0;transition:left .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-    .panel-enter{animation:panelEnter .38s cubic-bezier(.2,.8,.2,1) both}
-    @keyframes panelEnter{from{opacity:0;transform:translateX(var(--slide-in,18px))}to{opacity:1;transform:translateX(0)}}
-    .fresh-error{animation:errorArrival .56s ease-out both}
-    @keyframes errorArrival{0%{opacity:0;transform:translateY(-7px);box-shadow:0 0 0 0 #b5504d55}35%{opacity:1;transform:translateY(0);box-shadow:0 0 0 5px #b5504d22}100%{opacity:1;transform:none;box-shadow:0 0 0 0 transparent}}
-    .attempt{font-size:10px;font-weight:600;margin-left:8px;color:#966d6a}
-    .retrying{animation:retryPulse .42s ease both}
-    @keyframes retryPulse{50%{opacity:.6;transform:scale(.97)}}
-    .api-shell{display:block}
-    .flow-card{padding:24px}
-    .visual-grid{grid-template-columns:minmax(0,1fr) minmax(54px,.7fr) minmax(0,1fr) minmax(54px,.7fr) minmax(0,1fr);gap:12px;align-items:center;margin:24px 0 26px}
-    .flow-node{min-height:144px;justify-content:center;padding:16px 8px}
-    .flow-node.active{background:#fffdf0;border-color:#e6d648;box-shadow:0 0 0 3px #ffe60022;transform:none}
-    .arrow-pair{display:flex;flex-direction:column;gap:12px;min-width:0}
-    .direction-arrow{color:#a7a1ae;text-align:center;transition:color .25s;position:relative}
-    .direction-arrow svg{width:100%;display:block;overflow:visible;height:24px;fill:none;stroke:#d4cfd4;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-    .arrow-label{font-size:10px;font-weight:750;display:block;letter-spacing:.15px}
-    .arrow-energy{opacity:0;stroke:#e1c600;stroke-width:3.7;stroke-dasharray:12 7;stroke-dashoffset:0}
-    .direction-arrow.active{color:#625600}
-    .direction-arrow.active svg{stroke:#e2c900;filter:drop-shadow(0 0 3px #ffe60070)}
-    .direction-arrow.active .arrow-energy{opacity:1;stroke:#8c7600;animation:arrowTravel 1.15s linear infinite}
-    @keyframes arrowTravel{to{stroke-dashoffset:-38}}
-    .journey-copy{min-height:118px;border-left:4px solid var(--ey-yellow);background:#faf8f2}
-    .narration-enter{animation:narrationEnter .35s ease both}
-    @keyframes narrationEnter{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
-    @media(max-width:580px){.flow-card{padding:14px}.visual-grid{gap:5px;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr)}.flow-node{min-height:100px;padding:8px 3px}.flow-node .node-icon{width:32px;height:32px;font-size:17px;margin-bottom:7px}.flow-node .node-label{font-size:10px;overflow-wrap:anywhere}.flow-node .node-copy{display:none}.arrow-label{font-size:8px}.arrow-pair{gap:4px}.direction-arrow svg{height:17px}.journey-copy{min-height:140px}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.songrow{opacity:1;transform:none}}
-  </style>
+/* One reading anchor, followed by the visual workspace. */
+.guide{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 26px;padding:0 0 20px;border-bottom:1px solid #e2dfd6;min-height:94px}
+.guide-copy{flex:1;min-width:0}.guide-label{font-size:12px;font-weight:750;color:#717784;margin-bottom:5px}.guide h2{font-size:clamp(19px,2.2vw,24px);letter-spacing:-.5px;line-height:1.25;margin:0;font-weight:780}.guide p{margin:6px 0 0;color:#626b79;font-size:14px;max-width:760px}.guide .primary{flex:none;box-shadow:none}.guide .progress-dots{display:flex;gap:5px;margin-top:10px}.progress-dots i{width:22px;height:4px;border-radius:4px;background:#dedfdc}.progress-dots i.done{background:#d1b500}.guide-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.guide-tools .subtle-btn{white-space:nowrap}.single-zone{max-width:670px;margin:auto}.scene.page-two{max-width:760px;margin:auto}.scene .caption{font-size:14px;font-weight:700;margin-bottom:10px}.db-layout{align-items:start;gap:24px}.db-layout>section{min-width:0}.player-body .primary:not(.current-action),.card-body .primary:not(.current-action){background:#fff;color:#343944;box-shadow:none;border:1px solid #d6d1c5}.player-body .primary:not(.current-action){background:#2c3340;color:#fff;border-color:#515966}.player-body .primary:disabled{opacity:.55}.current-action{outline:3px solid #e5c900;outline-offset:4px}.sqlbox{margin-top:16px}.sqlbox summary{cursor:pointer;padding:12px 14px;font-size:13px;color:#e3e7ef}.technical{margin-top:18px;border-top:1px solid #e5e3dc;padding-top:12px;font-size:13px;color:#646c79}.technical summary{cursor:pointer}.network-scroll{margin-bottom:24px}.network{min-width:660px}.reset-row{display:none}.empty-state{min-height:180px}.front-note{font-size:13px}.db-art{margin-bottom:12px}.store-copy p{display:none}.guide .primary:focus-visible{outline-offset:4px}
+@media(max-width:760px){.guide{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:20px;padding-bottom:16px;min-height:0}.guide-tools{width:100%}.guide h2{font-size:21px}.scene{padding:18px}.network-scroll{margin-bottom:18px}}
+</style>
 </head>
 <body>
-  <main class="wrap">
-    <nav class="internal" aria-label="Internal stage preview">
-      <span class="internal-label">Internal preview · stage</span>
-      <div class="stages">
-        <button class="stage selected" data-stage="1">01 · Frontend</button>
-        <button class="stage" data-stage="2">02 · Database</button>
-        <button class="stage" data-stage="3">03 · Connected</button>
+<main>
+  <nav class="preview" id="preview">
+    <span>Instructor preview:</span>
+    <button data-page="2">Page 2 · Frontend</button>
+    <button data-page="5">Page 5 · Database</button>
+    <button data-page="6">Page 6 · API</button>
+  </nav>
+  <div id="app"></div>
+</main>
+<script>
+const songs=[
+  ['Mr. Brightside','The Killers','Rock','3:42'],
+  ['Shake It Off','Taylor Swift','Pop','3:39'],
+  ['Dancing Queen','ABBA','Pop','3:51'],
+  ['Take Me Home, Country Roads','John Denver','Country','3:10'],
+  ['Lose Yourself','Eminem','Hip-Hop','5:26'],
+  ['Viva La Vida','Coldplay','Rock','4:02']
+].map(([songTitle,artist,genre,duration],i)=>({id:i+1,songTitle,artist,genre,duration}));
+
+const $=id=>document.getElementById(id);
+const pageParam=Number(new URLSearchParams(location.search).get('page'));
+let page=[2,5,6].includes(pageParam)?pageParam:2;
+
+const state={
+  dbStored:false,
+  p2Tried:false,
+  p5Tried:false,
+  running:false,
+  step:0,
+  flowTracks:[],
+  timeouts:[]
+};
+
+const vinylSvg=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#242632"/><circle cx="50" cy="50" r="34" fill="none" stroke="#ffffff" opacity=".16"/><circle cx="50" cy="50" r="24" fill="none" stroke="#ffffff" opacity=".16"/><circle cx="50" cy="50" r="13" fill="#f5d26e"/><circle cx="50" cy="50" r="4" fill="#242632"/><path d="M18 24L82 76" stroke="#fff" opacity=".12" stroke-width="9"/></svg>`;
+
+function playerHTML(mode='empty',tracks=[]){
+  let statusText='0 songs loaded';
+  let buttonLabel='Load songs';
+  let message='';
+  let messageClass='front-note';
+  let body='';
+
+  if(mode==='empty' && ((page===2 && state.p2Tried)||(page===5 && state.p5Tried))){message='Unable to load songs.';}
+  if(mode==='loading'){
+    statusText='Waiting for song data';
+    buttonLabel='Loading songs…';
+    body=`<div class="empty-state"><div class="empty-inner"><strong>Waiting for songs…</strong></div></div>`;
+  }else if(mode==='loaded'){
+    statusText=`${tracks.length} songs loaded`;
+    body=tracks.map((s,i)=>`<div class="track" style="animation-delay:${i*60}ms"><span class="n">${String(i+1).padStart(2,'0')}</span><div><b>${s.songTitle}</b><small>${s.artist}</small></div><time>${s.duration}</time></div>`).join('');
+    message='';
+    messageClass='front-note ok';
+  }else{
+    body=`<div class="empty-state"><div class="empty-inner"><strong>No songs loaded</strong></div></div>`;
+  }
+
+  return `
+  <div class="player-shell">
+    <div class="player-top">
+      <div class="album">${vinylSvg}</div>
+      <div class="player-meta">
+        <div class="eyebrow">Playlist</div>
+        <h2>The Everyday Mix</h2>
+        
       </div>
-    </nav>
-
-    <section class="frame" aria-label="Music app architecture interactive demonstration">
-      <header class="top">
-        <div>
-          <div class="eyebrow">Interactive app architecture</div>
-          <h1 class="heading">Behind the playlist</h1>
-          <div class="subtitle">Explore how a music app comes together, one layer at a time — from what the user sees, to how the app asks for data, to where the songs are stored.</div>
-        </div>
-        <div class="mark" aria-hidden="true">♫</div>
-      </header>
-
-      <nav class="tabrow" aria-label="Application components">
-        <button class="tab active" data-tab="frontend"><span class="tiny">◫</span> Frontend</button>
-        <button class="tab locked" data-tab="api" disabled><span class="tiny">⇄</span> API</button>
-        <button class="tab locked" data-tab="database" disabled><span class="tiny">▤</span> Database</button>
-      </nav>
-
-      <div class="body">
-        <section id="frontend">
-          <div class="section-title">What the listener sees</div>
-          <p class="section-desc">The frontend is the visible part of the app — the playlist, the button, and the space where songs will appear.</p>
-
-          <div class="music">
-            <div class="music-header">
-              <div class="playlist-title">
-                <div class="cover">♫</div>
-                <div>
-                  <div class="playname">The Everyday Mix</div>
-                  <div class="playmeta"><span id="songCount">0 songs</span> · Your playlist</div>
-                </div>
-              </div>
-              <button class="btn gold" id="loadBtn">↻ &nbsp; Load songs</button>
-            </div>
-
-            <div id="playlist">
-              <div class="empty">
-                <div class="empty-icon">♫</div>
-                <div class="empty-title">Your playlist is waiting</div>
-                <div class="empty-note">Click “Load songs” to retrieve the tracks.</div>
-              </div>
-            </div>
-
-            <div class="notice hidden" id="error" role="alert">
-              <span>⚠</span>
-              <div>
-                <strong>Unable to load songs</strong> <span id="errorAttempt" class="attempt"></span>
-                <p id="errorText">The frontend cannot retrieve song data yet.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="hint" id="frontendHint">The interface is ready, but there’s nothing connecting it to the song data yet.</div>
-        </section>
-
-        <section id="database" hidden>
-          <div class="database-head">
-            <div>
-              <div class="section-title">Stored song records</div>
-              <div class="section-desc" style="margin-bottom:0">The database keeps the information for each song in a structured table.</div>
-            </div>
-            <span class="tag gray" id="dbCount">0 records</span>
-          </div>
-
-          <div class="table-shell">
-            <table>
-              <thead>
-                <tr><th>id</th><th>song_title</th><th>artist</th><th>genre</th><th>duration</th></tr>
-              </thead>
-              <tbody id="dbRows">
-                <tr><td class="dbempty" colspan="5">No records found in the songs table.</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="sqlbox">
-            <div class="codecap"><span>SQL · add_songs.sql</span><span>Ready to run</span></div>
-            <div class="code"><span class="kw">INSERT INTO</span> songs (song_title, artist, genre, duration)
-<span class="kw">VALUES</span>
-  (<span class="str">'Mr. Brightside'</span>, <span class="str">'The Killers'</span>, <span class="str">'Rock'</span>, <span class="str">'3:42'</span>),
-  (<span class="str">'Shake It Off'</span>, <span class="str">'Taylor Swift'</span>, <span class="str">'Pop'</span>, <span class="str">'3:39'</span>),
-  <span style="color:#b9b2c3">-- plus four more songs</span>;</div>
-          </div>
-
-          <div style="display:flex;align-items:center;gap:12px;margin-top:13px;flex-wrap:wrap">
-            <button class="btn" id="insertBtn">▷ &nbsp; Run SQL query</button>
-            <span id="sqlFeedback" class="status">Insert the six songs into the database.</span>
-          </div>
-
-          <div class="hint" id="dbHint">Stored data does not automatically appear in the frontend. The app still needs a way to request it.</div>
-        </section>
-
-        <section id="api" hidden>
-          <div class="api-head">
-            <div>
-              <div class="section-title">How the app gets the songs</div>
-              <div class="section-desc" style="margin-bottom:0">The API is the messenger in the middle. It takes the request from the frontend, talks to the database, and brings the song data back.</div>
-            </div>
-            <span class="tag">Connected</span>
-          </div>
-
-          <div class="api-shell">
-            <div class="flow-card">
-              <div class="journey-banner">● Visual request walkthrough</div>
-              <div class="journey-title">Follow the song request</div>
-              <div class="journey-sub">Follow the highlighted arrows as the request travels to the database and the song data returns.</div>
-
-              <div class="visual-grid" aria-label="Frontend, API and database request and response paths"><div class="flow-node" data-flow-node="1"><div class="node-icon">◫</div><div class="node-label">Frontend</div><div class="node-copy">Displays the playlist</div></div><div class="arrow-pair"><div class="direction-arrow out" data-flow-connector="1"><span class="arrow-label">Request</span><svg viewBox="0 0 100 24" aria-hidden="true"><path d="M5 12 H91 M82 3 L91 12 L82 21"/><path class="arrow-energy" d="M5 12 H91 M82 3 L91 12 L82 21"/></svg></div><div class="direction-arrow back" data-flow-connector="4"><span class="arrow-label">Response</span><svg viewBox="0 0 100 24" aria-hidden="true"><path d="M95 12 H9 M18 3 L9 12 L18 21"/><path class="arrow-energy" d="M95 12 H9 M18 3 L9 12 L18 21"/></svg></div></div><div class="flow-node" data-flow-node="2"><div class="node-icon">⇄</div><div class="node-label">API</div><div class="node-copy">Handles requests</div></div><div class="arrow-pair"><div class="direction-arrow out" data-flow-connector="2"><span class="arrow-label">Request</span><svg viewBox="0 0 100 24" aria-hidden="true"><path d="M5 12 H91 M82 3 L91 12 L82 21"/><path class="arrow-energy" d="M5 12 H91 M82 3 L91 12 L82 21"/></svg></div><div class="direction-arrow back" data-flow-connector="3"><span class="arrow-label">Response</span><svg viewBox="0 0 100 24" aria-hidden="true"><path d="M95 12 H9 M18 3 L9 12 L18 21"/><path class="arrow-energy" d="M95 12 H9 M18 3 L9 12 L18 21"/></svg></div></div><div class="flow-node" data-flow-node="3"><div class="node-icon">▤</div><div class="node-label">Database</div><div class="node-copy">Stores the songs</div></div></div>
-
-              <div class="journey-copy">
-                <div class="journey-step-kicker" id="journeyKicker">Ready</div>
-                <div class="journey-step-title" id="journeyTitle">Start the walkthrough</div>
-                <div class="journey-step-text" id="journeyText">Press the button below to watch the app ask for the playlist step by step.</div>
-              </div>
-
-              <div class="journey-actions">
-                <button class="btn gold" id="traceBtn">▷ &nbsp; Start visual walkthrough</button>
-                <span class="status" id="apiStatus">You can replay this at any time.</span>
-              </div>
-
-              <details class="details" id="jsonDetails">
-                <summary>Optional: view the returned JSON</summary>
-                <div class="codebox">
-                  <div class="codecap"><span>application/json</span><span>6 songs</span></div>
-                  <div class="code" id="jsonCode"></div>
-                </div>
-              </details>
-            </div>
-
-          </div>
-        </section>
+    </div>
+    <div class="player-body">
+      <div class="actions">
+        <button class="primary ${((page===2&&!state.p2Tried)||(page===5&&state.dbStored&&!state.p5Tried)||(page===6&&state.step===0))?'current-action':''}" id="loadBtn" ${mode==='loading'?'disabled':''}><span aria-hidden="true">↻</span> ${buttonLabel}</button>
+        <div class="count" id="songCount">${statusText}</div>
       </div>
+      <div class="track-head"><span>#</span><span>Song / Artist</span><span>Time</span></div>
+      <div id="trackList">${body}</div>
+      ${message?`<div class="${messageClass}" id="frontMsg">${message}</div>`:''}
+    </div>
+  </div>`;
+}
 
-      <footer class="bottom">
-        <span><strong id="footStage">01 / 03</strong> · <span id="footLabel">Frontend only</span></span>
-        <span>EYARC Experience · App architecture</span>
-      </footer>
-    </section>
-  </main>
+function databaseHTML(stored){
+  const rows=stored
+    ? songs.map(s=>`<tr><td>${s.id}</td><td>${s.songTitle}</td><td>${s.artist}</td><td>${s.genre}</td><td>${s.duration}</td></tr>`).join('')
+    : `<tr><td colspan="5" class="db-empty">No songs are stored yet.</td></tr>`;
+  const sql=`INSERT INTO songs (id, song_title, artist, genre, duration)\nVALUES\n${songs.map(s=>`  (${s.id}, '${s.songTitle}', '${s.artist}', '${s.genre}', '${s.duration}')`).join(',\n')};`;
+  return `
+  <div class="card">
+    <div class="card-head"><strong>songs</strong><span>${stored?'6 rows stored':'0 rows stored'}</span></div>
+    <div class="card-body">
+      <div class="db-art">
+        <div class="cylinder" aria-hidden="true"><div class="cyl-mid"></div><div class="cyl-line l1"></div><div class="cyl-line l2"></div><div class="cyl-line l3"></div></div>
+        <div class="store-copy"><strong>The app's song storage</strong><p>Song information is stored in rows and columns.</p></div>
+      </div>
+      <div class="table-shell"><table><thead><tr><th>ID</th><th>Song title</th><th>Artist</th><th>Genre</th><th>Time</th></tr></thead><tbody id="dbRows">${rows}</tbody></table></div>
+      <details class="sqlbox"><summary>View SQL query</summary><div class="sqlcode" id="sqlCode">${sql}</div></details>
+      <button class="primary full ${!stored?'current-action':''}" id="insertBtn" ${stored?'disabled':''}>${stored?'✓ Songs already added':'Run SQL query'}</button>
+    </div>
+  </div>`;
+}
 
-  <script>
-    (() => {
-      const songs = [
-        ['Mr. Brightside','The Killers','Rock','3:42'],
-        ['Shake It Off','Taylor Swift','Pop','3:39'],
-        ['Dancing Queen','ABBA','Pop','3:51'],
-        ['Take Me Home, Country Roads','John Denver','Country','3:10'],
-        ['Lose Yourself','Eminem','Hip-Hop','5:26'],
-        ['Viva La Vida','Coldplay','Rock','4:02']
-      ].map(([songTitle,artist,genre,duration], i) => ({id:i+1,songTitle,artist,genre,duration}));
+function apiHTML(){
+ const n=state.step;
+ const stages=[
+ ['Ready to load','Click Load songs in the music app.',''],
+ ['The app asks for its songs','The frontend sends a request to the API.','GET /songs'],
+ ['The API looks up the songs','The API sends a SQL query to the database.','SELECT * FROM songs;'],
+ ['The database returns six rows','The stored song information is returned to the API.','6 records'],
+ ['The API returns the song information','The API sends the data as JSON to the frontend.','JSON'],
+ ['The playlist is loaded','The frontend uses the returned information to display all six songs.','']
+ ];
+ const edges=[{x1:172,x2:430,y:87,label:'1. Ask for songs',dir:1},{x1:530,x2:788,y:87,label:'2. Look up songs',dir:1},{x1:788,x2:530,y:174,label:'3. Return rows',dir:-1},{x1:430,x2:172,y:174,label:'4. Return JSON',dir:-1}];
+ const lines=edges.map((e,i)=>{const active=n===i+1,done=n>i+1;const color=active?'#a16b00':done?'#258565':'#a7adb7';return `<g><path d="M${e.x1} ${e.y} H${e.x2}" stroke="${color}" stroke-width="${active?4:2}" fill="none" marker-end="url(#${active?'active':done?'done':'idle'})"/><text x="${(e.x1+e.x2)/2}" y="${e.y-15}" text-anchor="middle" fill="${color}" font-size="15" font-weight="650">${e.label}</text>${active?`<circle r="7" fill="#eab800" class="moving-dot" cx="${e.x2}" cy="${e.y}"><animate attributeName="cx" from="${e.x1}" to="${e.x2}" dur="1.3s" repeatCount="indefinite"/></circle>`:''}</g>`}).join('');
+ return `<div class="network-scroll"><svg class="network" viewBox="0 0 960 260" role="img" aria-label="Frontend to API to database, with request arrows going right and response arrows returning left"><defs>${[['idle','#a7adb7'],['active','#a16b00'],['done','#258565']].map(([id,c])=>`<marker id="${id}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="${c}"/></marker>`).join('')}</defs>
+ ${lines}
+ <g transform="translate(30 68)"><rect width="132" height="91" rx="9" fill="#242936"/><rect x="7" y="7" width="118" height="72" rx="3" fill="#e0e6ef"/><rect x="16" y="16" width="35" height="35" rx="3" fill="#f3ca64"/><circle cx="33" cy="33" r="13" fill="#272a34"/>${[0,1,2].map(i=>`<path d="M59 ${24+i*13} H111" stroke="#758397" stroke-width="4" stroke-linecap="round"/>`).join('')}<path d="M66 91V108 M43 108H89" stroke="#242936" stroke-width="7" stroke-linecap="round"/></g>
+ <g transform="translate(435 67)"><circle cx="45" cy="54" r="54" fill="${n===1||n===2||n===3||n===4?'#fff0a5':'#e8edf4'}"/><rect x="13" y="15" width="64" height="82" rx="9" fill="#293343"/>${[0,1,2].map(i=>`<rect x="21" y="${25+i*23}" width="48" height="17" rx="4" fill="#53647a"/><circle cx="29" cy="${33+i*23}" r="3" fill="#9be5bd"/><path d="M39 ${33+i*23}h21" stroke="#b5c6db" stroke-width="2"/>`).join('')}</g>
+ <g transform="translate(800 65)"><path d="M0 20V96C0 123 130 123 130 96V20" fill="#d6b84a" stroke="#987c22" stroke-width="1.5"/><ellipse cx="65" cy="20" rx="65" ry="20" fill="#fff0a1" stroke="#987c22" stroke-width="1.5"/><path d="M0 45C0 72 130 72 130 45 M0 70C0 97 130 97 130 70" fill="none" stroke="#987c22" stroke-width="2"/><text x="65" y="90" text-anchor="middle" font-size="16" font-weight="750" fill="#53450e">6 songs</text></g>
+ <g font-size="19" font-weight="800" fill="#252b36" text-anchor="middle"><text x="96" y="211">Frontend</text><text x="480" y="211">API</text><text x="865" y="211">Database</text></g><g font-size="13" fill="#626b79" text-anchor="middle"><text x="96" y="233">Displays songs</text><text x="480" y="233">Handles requests</text><text x="865" y="233">Stores song information</text></g></svg></div>
+ <div class="db-layout"><section><div class="caption">Frontend · Your playlist</div>${playerHTML(n===5?'loaded':n>0?'loading':'empty',state.flowTracks)}</section><section><div class="caption">Database · Stored songs</div>${databaseViewForApi()}</section></div>${n>=1?`<details class="technical"><summary>View ${n>=4?'returned JSON':n===3?'returned records':n===2?'SQL query':'request'}</summary><pre class="json-view">${escapeText(n>=4?state.response:n===3?JSON.stringify(state.records,null,2):stages[n][2])}</pre></details>`:''}`;
+}
+function escapeText(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 
-      let stage = 1;
-      let tab = 'frontend';
-      let inserted = false;
-      let queryRunning = false, queryTimer = null, previousDbState = null;
-      let loaded = false;
-      let error = false;
-      let journeyStep = 0;
-      let journeyRunning = false;
-      let journeyTimers = [];
+function databaseViewForApi(){
+  const hasRows=true;
+  const rows=hasRows?songs.map(s=>`<tr><td>${s.id}</td><td>${s.songTitle}</td><td>${s.artist}</td></tr>`).join(''):'';
+  return `
+  <div class="card">
+    <div class="card-head"><strong>songs</strong><span>6 rows stored</span></div>
+    <div class="card-body">
+      <div class="db-art">
+        <div class="cylinder" aria-hidden="true"><div class="cyl-mid"></div><div class="cyl-line l1"></div><div class="cyl-line l2"></div><div class="cyl-line l3"></div></div>
+        <div class="store-copy"><strong>Stored songs</strong><p>The database already has the information. It is waiting to be asked.</p></div>
+      </div>
+      <div class="table-shell"><table><thead><tr><th>ID</th><th>Song title</th><th>Artist</th></tr></thead><tbody>${rows}</tbody></table></div>
+    </div>
+  </div>`;
+}
 
-      const $ = id => document.getElementById(id);
+function guide(label,title,detail='',action='',progress=0){
+ return `<header class="guide"><div class="guide-copy" role="status"><div class="guide-label">${label}</div><h2>${title}</h2>${detail?`<p>${detail}</p>`:''}${page===6?`<div class="progress-dots" aria-label="${progress} of 5 steps"><i class="${progress>=1?'done':''}"></i><i class="${progress>=2?'done':''}"></i><i class="${progress>=3?'done':''}"></i><i class="${progress>=4?'done':''}"></i><i class="${progress>=5?'done':''}"></i></div>`:''}</div><div class="guide-tools">${action?`<button class="primary" id="nextBtn">${action} →</button>`:''}<button class="subtle-btn" id="resetBtn">Reset</button></div></header>`;
+}
+function page2HTML(){
+ return `<div class="scene page-two">${state.p2Tried?guide('Frontend','The frontend is working.','The screen and button respond, even though no songs loaded.'):guide('Frontend','Click Load songs to open your playlist.') }<div class="single-zone">${playerHTML('empty')}</div></div>`;
+}
+function page5HTML(){
+ const g=!state.dbStored?guide('Database','Click Run SQL query to add six songs.','Watch the songs appear in the database table.'):!state.p5Tried?guide('Database','Now click Load songs in the music app.','All six songs are stored in the database.'):guide('Database','Six songs stored. Zero songs loaded.','The songs are in the database, but the playlist is still empty.');
+ return `<div class="scene">${g}<div class="db-layout"><section><div class="caption">Frontend · Your playlist</div>${playerHTML('empty')}</section><section><div class="caption">Database · Song information</div>${databaseHTML(state.dbStored)}</section></div></div>`;
+}
+function page6HTML(){
+ const n=state.step;
+ const copy=[['Click Load songs to see how the API works.','Follow the messages on the diagram.',''],['The frontend asks the API for songs.','The request tells the API what the app needs.','Ask the database'],['The API asks the database for songs.','It uses SQL to look up the stored information.','Return song records'],['The database sends six records back to the API.','The songs are ready to be sent to the app.','Send JSON to frontend'],['The API sends the song information to the frontend.','The information is sent as JSON, a format the frontend can read.','Display songs'],['All six songs are now in your playlist.','The API carried the request and returned the song information.','']][n];
+ return `<div class="scene">${guide(n===0?'API':n===5?'API · Complete':`API · Step ${n} of 4`,...copy,n)}${apiHTML()}</div>`;
+}
 
-      const journeyNarration = {
-        0: { kicker:'Ready', title:'Start the walkthrough', text:'Press the button below to watch the app ask for the playlist step by step.', status:'You can replay this at any time.', badge:'Waiting' },
-        1: { kicker:'Step 1', title:'The frontend sends a request', text:'The listener clicks “Load songs,” so the frontend asks the API for the playlist.', status:'The request just left the frontend.', badge:'Request sent' },
-        2: { kicker:'Step 2', title:'The API asks the database', text:'The API receives the request and asks the database to retrieve the six songs.', status:'The API is now handling the request.', badge:'API working' },
-        3: { kicker:'Step 3', title:'The database provides the songs', text:'The database finds the six stored song records and sends them back to the API.', status:'The database has returned the song records.', badge:'Records found' },
-        4: { kicker:'Step 4', title:'The API carries the results back', text:'Now the API sends the song data back to the frontend in a format the app can use.', status:'The response is on its way back.', badge:'Returning' }
-      };
+function render(){
+  clearFlow();
+  document.querySelectorAll('[data-page]').forEach(btn=>{
+    const active=Number(btn.dataset.page)===page;
+    btn.classList.toggle('active',active);
+    btn.setAttribute('aria-pressed',String(active));
+  });
+  if([2,5,6].includes(pageParam)) $('preview').classList.add('hidden');
 
-      function stopJourney(){
-        journeyTimers.forEach(clearTimeout);
-        journeyTimers = [];
-        journeyRunning = false;
-      }
+  if(page===2) $('app').innerHTML=page2HTML();
+  if(page===5) $('app').innerHTML=page5HTML();
+  if(page===6) $('app').innerHTML=page6HTML();
 
-      function songRowsHtml(){
-        return songs.map((s,i)=>`<div class="songrow" style="animation-delay:${i*90}ms"><span class="num">${String(i+1).padStart(2,'0')}</span><div><strong>${s.songTitle}</strong><small>${s.artist}</small></div><span class="genre">${s.genre}</span><span class="duration">${s.duration}</span></div>`).join('');
-      }
-      let previousTab = null, previousStep = -1, previousLoaded = null;
-      let errorTimer = null, errorAttempt = 0;
-      function animateError(){
-        clearTimeout(errorTimer);
-        error = false;
-        errorAttempt++;
-        $('loadBtn').classList.remove('retrying');
-        render();
-        void $('loadBtn').offsetWidth;
-        $('loadBtn').classList.add('retrying');
-        $('loadBtn').textContent = 'Checking…';
-        errorTimer = setTimeout(()=>{
-          error = true;
-          render();
-          $('error').classList.remove('fresh-error');
-          void $('error').offsetWidth;
-          $('error').classList.add('fresh-error');
-          $('errorAttempt').textContent = `Request ${errorAttempt} failed`;
-          $('loadBtn').classList.remove('retrying');
-        }, 420);
-      }
-      function render(){
-        document.querySelectorAll('[data-stage]').forEach(button => {
-          const selected = Number(button.dataset.stage) === stage;
-          button.classList.toggle('selected', selected);
-          button.setAttribute('aria-pressed', String(selected));
-        });
+  wireEvents();
+}
 
-        document.querySelectorAll('[data-tab]').forEach(button => {
-          const enabled = button.dataset.tab === 'frontend' || (button.dataset.tab === 'database' && stage >= 2) || (button.dataset.tab === 'api' && stage === 3);
-          button.disabled = !enabled;
-          button.classList.toggle('locked', !enabled);
-          button.classList.toggle('active', button.dataset.tab === tab);
-          button.setAttribute('aria-selected', String(button.dataset.tab === tab));
-        });
+function wireEvents(){
+  const reset=$('resetBtn');
+  if(reset) reset.onclick=resetCurrent;
+  const load=$('loadBtn');
+  if(page===2 && load) load.onclick=onPage2Load;
+  if(page===5 && load) load.onclick=onPage5Load;
+  if(page===5 && $('insertBtn')) $('insertBtn').onclick=onInsert;
+  if(page===6 && load) load.onclick=startFlow;
+  if(page===6 && $('nextBtn')) $('nextBtn').onclick=advanceFlow;
+}
 
-        if (previousTab !== tab) {
-          const order = ['frontend','api','database'];
-          const direction = previousTab === null || order.indexOf(tab) >= order.indexOf(previousTab) ? 1 : -1;
-          ['frontend','database','api'].forEach(panel => $(panel).hidden = panel !== tab);
-          const panel = $(tab);
-          panel.style.setProperty('--slide-in', `${direction * 18}px`);
-          panel.classList.remove('panel-enter');
-          void panel.offsetWidth;
-          panel.classList.add('panel-enter');
-          previousTab = tab;
-        }
-        const activeTab = document.querySelector('[data-tab="'+tab+'"]');
-        const tabrow = activeTab.parentElement;
-        tabrow.style.setProperty('--indicator-x', `${activeTab.offsetLeft - tabrow.offsetLeft}px`);
-        tabrow.style.setProperty('--indicator-width', `${activeTab.offsetWidth}px`);
+function onPage2Load(){
+  state.p2Tried=true;
+  render();
+}
 
-        $('footStage').textContent = `0${stage} / 03`;
-        $('footLabel').textContent = ['Frontend only','Database added','API connected'][stage-1];
+function onInsert(){
+  state.dbStored=true;
+  state.p5Tried=false;
+  render();
+  $('loadBtn')?.focus({preventScroll:true});
+}
 
-        $('songCount').textContent = `${loaded ? 6 : 0} songs`;
+function onPage5Load(){
+  state.p5Tried=true;
+  render();
+}
 
-        if (previousLoaded !== loaded) {
-        previousLoaded = loaded;
-        if (loaded) {
-          $('playlist').innerHTML = songRowsHtml(false);
-        } else {
-          $('playlist').innerHTML = `<div class="empty"><div class="empty-icon">♫</div><div class="empty-title">Your playlist is waiting</div><div class="empty-note">Click “Load songs” to retrieve the tracks.</div></div>`;
-        }
+function startFlow(){
+  if(state.running) return;
+  state.running=true; state.step=1; state.flowTracks=[]; state.records=[]; state.response=''; render(); $('nextBtn')?.focus({preventScroll:true});
+}
+function advanceFlow(){
+  if(!state.running || state.step<1 || state.step>4)return;
+  if(state.step===2)state.records=songs.map(s=>({...s}));
+  if(state.step===3)state.response=JSON.stringify(state.records.map(({id,...s})=>s),null,2);
+  state.step++;
+  if(state.step===5){state.flowTracks=JSON.parse(state.response);state.running=false;}
+  render();
+  const next=$('nextBtn'); if(next)next.focus({preventScroll:true});
+}
+function clearFlow(){
+  state.timeouts.forEach(clearTimeout);
+  state.timeouts=[];
+}
 
-        }
-        $('error').classList.toggle('hidden', !error);
-        $('errorText').textContent = stage === 1
-          ? 'The frontend cannot retrieve song data because nothing is connected behind it yet.'
-          : 'The songs may be stored in the database, but the frontend still has no API connection to retrieve them.';
+function resetCurrent(){
+  clearFlow();
+  if(page===2){ state.p2Tried=false; }
+  if(page===5){ state.dbStored=false; state.p5Tried=false; }
+  if(page===6){ state.running=false; state.step=0; state.flowTracks=[]; state.response=""; state.records=[]; }
+  render();
+}
 
-        $('loadBtn').disabled = journeyRunning;
-        $('loadBtn').textContent = journeyRunning ? '…  Loading' : '↻  Load songs';
-
-        $('frontendHint').textContent = stage === 1
-          ? 'The interface is ready, but there’s nothing connecting it to the song data yet.'
-          : stage === 2
-            ? 'The songs may exist in storage, but the frontend still has no API to ask for them.'
-            : 'Now all three layers are connected. Loading songs will send a request through the API and return the playlist.';
-
-        const dbHasSongs = stage === 3 || inserted;
-        $('dbCount').textContent = `${dbHasSongs ? 6 : 0} records`;
-        const dbState = dbHasSongs ? 'filled' : queryRunning ? 'running' : 'empty';
-        if (previousDbState !== dbState) {
-          const reveal = previousDbState === 'running' && dbHasSongs;
-          $('dbRows').innerHTML = dbHasSongs
-            ? songs.map((song,i) => `<tr class="${reveal ? 'db-reveal' : ''}" style="animation-delay:${i*130}ms"><td>${song.id}</td><td><strong>${song.songTitle}</strong></td><td>${song.artist}</td><td>${song.genre}</td><td>${song.duration}</td></tr>`).join('')
-            : `<tr><td class="dbempty" colspan="5">${queryRunning ? 'Executing query…' : 'No records found in the songs table.'}</td></tr>`;
-          previousDbState = dbState;
-        }
-        $('dbCount').classList.toggle('gray', !dbHasSongs);
-        $('insertBtn').disabled = dbHasSongs || queryRunning;
-        $('insertBtn').classList.toggle('query-running', queryRunning);
-        $('insertBtn').textContent = dbHasSongs ? '✓  Query completed' : queryRunning ? '…  Running query' : '▷  Run SQL query';
-        $('sqlFeedback').textContent = dbHasSongs ? '6 rows inserted successfully.' : queryRunning ? 'Adding songs to the database…' : 'Insert the six songs into the database.';
-        $('dbHint').textContent = stage === 2
-          ? 'The songs can now exist in storage, but they still will not show up in the app until an API is added.'
-          : 'The API can now reach into this table, collect the rows, and pass them back to the app.';
-
-        Object.entries(journeyNarration[journeyStep]).forEach(([key, value]) => {
-          if (key === 'kicker') $('journeyKicker').textContent = value;
-          if (key === 'title') $('journeyTitle').textContent = value;
-          if (key === 'text') $('journeyText').textContent = value;
-          if (key === 'status') $('apiStatus').textContent = value;
-
-        });
-
-        $('traceBtn').disabled = journeyRunning;
-        $('traceBtn').textContent = journeyRunning ? '…  Walking through flow' : '▷  Start visual walkthrough';
-
-        const destinations = [[],[1,2],[2,3],[3,2],[2,1]];
-        document.querySelectorAll('[data-flow-node]').forEach(node => {
-          const n = Number(node.dataset.flowNode);
-          node.classList.toggle('active', destinations[journeyStep].includes(n));
-          node.classList.remove('done');
-        });
-        document.querySelectorAll('[data-flow-connector]').forEach(connector => {
-          const n = Number(connector.dataset.flowConnector);
-          connector.classList.toggle('active', journeyStep === n);
-        });
-        if (previousStep !== journeyStep) {
-          const copy = document.querySelector('.journey-copy');
-          copy.classList.remove('narration-enter');
-          void copy.offsetWidth;
-          copy.classList.add('narration-enter');
-          previousStep = journeyStep;
-        }
-
-        $('jsonCode').textContent = JSON.stringify(songs.map(({id, ...rest}) => rest), null, 2);
-
-      }
-
-      function startJourney(options = { returnToFrontend:false }){
-        if (stage !== 3) return;
-        stopJourney();
-        error = false;
-        loaded = false;
-        journeyStep = 1;
-        journeyRunning = true;
-        tab = 'api';
-        render();
-
-        const schedule = (delay, fn) => {
-          journeyTimers.push(setTimeout(fn, delay));
-        };
-
-        schedule(3600, () => { journeyStep = 2; render(); });
-        schedule(7200, () => { journeyStep = 3; render(); });
-        schedule(10800, () => { journeyStep = 4; render(); });
-        schedule(14400, () => {
-          journeyRunning = false;
-          tab = 'frontend';
-          loaded = true;
-          render();
-        });
-      }
-
-      function switchStage(nextStage){
-        stopJourney();
-        clearTimeout(errorTimer);
-        clearTimeout(queryTimer);
-        queryRunning = false;
-        previousDbState = null;
-        errorAttempt = 0;
-        $('loadBtn').classList.remove('retrying');
-        stage = nextStage;
-        tab = 'frontend';
-        inserted = nextStage === 3 ? true : false;
-        loaded = false;
-        error = false;
-        journeyStep = 0;
-        render();
-      }
-
-      document.querySelectorAll('[data-stage]').forEach(button => {
-        button.addEventListener('click', () => switchStage(Number(button.dataset.stage)));
-      });
-
-      document.querySelectorAll('[data-tab]').forEach(button => {
-        button.addEventListener('click', () => {
-          if (button.disabled) return;
-          tab = button.dataset.tab;
-          render();
-        });
-      });
-
-      $('loadBtn').addEventListener('click', () => {
-        if (stage !== 3) {
-          loaded = false;
-          animateError();
-          return;
-        }
-        startJourney({ returnToFrontend:true });
-      });
-
-      $('insertBtn').addEventListener('click', () => {
-        if (queryRunning || inserted || stage !== 2) return;
-        queryRunning = true;
-        render();
-        queryTimer = setTimeout(() => {
-          inserted = true;
-          queryRunning = false;
-          render();
-        }, 850);
-      });
-
-      $('traceBtn').addEventListener('click', () => {
-        startJourney({ returnToFrontend:false });
-      });
-
-      window.addEventListener('resize', render);
-      render();
-    })();
-  </script>
+document.querySelectorAll('[data-page]').forEach(btn=>btn.onclick=()=>{page=Number(btn.dataset.page); resetCurrent();});
+render();
+</script>
 </body>
 </html>
