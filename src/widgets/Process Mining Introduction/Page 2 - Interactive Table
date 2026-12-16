@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event log sorting activity</title>
+<meta name="claude:search" content="An interactive table for an accounting lesson. A small event log of two customer orders (case ID, activity, timestamp) starts out of order, and the learner drags the rows into the right order. Styled like a process mining tool with a navy header and a card on a white page. Also called a drag and drop table sorting exercise.">
+<style>
+:root{
+  /* layout: one bordered card on a plain page; rows are absolutely positioned and animate between slots */
+  --page:#ffffff; --card:#ffffff; --ink:#0b2545; --muted:#52627a; --line:#d5dde9;
+  --navy:#00305f; --navy-ink:#ffffff; --blue:#0f66cc; --hover:#eef3fa; --canvas:#f5f8fc;
+  --font:"Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --page:#13233a; --card:#13233a; --ink:#e8eef7; --muted:#9fb0c7; --line:#2a3d58;
+  --navy:#2f6db3; --blue:#3b86e0; --hover:#1a2e4a; --canvas:#0f1d31; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --page:#13233a; --card:#13233a; --ink:#e8eef7; --muted:#9fb0c7; --line:#2a3d58;
+  --navy:#2f6db3; --blue:#3b86e0; --hover:#1a2e4a; --canvas:#0f1d31; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.4;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+</head>
+<body>
+<style>
+.card{max-width:680px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 12px rgba(0,30,70,.10);padding:14px}
+.hdr,.row{display:grid;grid-template-columns:48px 1.1fr 1.4fr 1fr;align-items:center}
+.hdr{background:var(--navy);color:var(--navy-ink);border-radius:8px;height:42px;font-weight:600;font-size:.95rem;margin-bottom:8px}
+.list{position:relative;height:calc(var(--n) * 58px - 6px)}
+.row{position:absolute;left:0;right:0;top:0;height:52px;background:var(--card);border:1px solid var(--line);border-radius:8px;
+  transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .2s,border-color .2s;font-variant-numeric:tabular-nums;will-change:transform}
+.row:hover{background:var(--hover)}
+.row{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.row .c,.row .a,.row .t{padding-right:8px;overflow-wrap:anywhere}
+.row .a{font-weight:600}
+.row.dragging{cursor:grabbing;transition:box-shadow .2s,border-color .2s;z-index:5;border-color:var(--blue);box-shadow:0 10px 24px rgba(0,30,70,.22);background:var(--card)}
+.hdr span:not(:first-child){padding-right:8px}
+.grip{height:100%;width:48px;border:0;background:none;color:var(--muted);cursor:inherit;
+  font:inherit;font-size:1.3rem;letter-spacing:-3px;border-radius:8px 0 0 8px}
+.grip:hover{color:var(--ink)}
+.row.dragging .grip{color:var(--blue)}
+.grip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (max-width:440px){body{font-size:16px;padding:10px}.hdr,.row{grid-template-columns:40px 1.2fr 1.5fr 1fr}.grip{width:40px}}
+</style>
+<main class="card">
+  <div class="hdr" aria-hidden="true"><span></span><span>Case ID</span><span>Activity</span><span>Timestamp</span></div>
+  <div class="list" id="list" style="--n:6"></div>
+</main>
+<script>
+(function(){
+  var P=58;
+  var DATA=[
+    {id:'a',c:101,act:'Ship order',time:'10:30 AM'},
+    {id:'b',c:102,act:'Receive order',time:'9:05 AM'},
+    {id:'c',c:101,act:'Receive order',time:'9:00 AM'},
+    {id:'d',c:102,act:'Send invoice',time:'9:45 AM'},
+    {id:'e',c:101,act:'Send invoice',time:'11:00 AM'},
+    {id:'f',c:102,act:'Ship order',time:'10:15 AM'}
+  ];
+  var byId={},els={};DATA.forEach(function(r){byId[r.id]=r;});
+  var order=DATA.map(function(r){return r.id;});
+  var list=document.getElementById('list');
+
+  function save(){try{var h=window.claude&&window.claude.hot;h&&h.snapshot&&h.snapshot(function(){return {order:order};});}catch(e){}}
+
+  function build(){
+    list.innerHTML='';
+    DATA.forEach(function(r){
+      var el=document.createElement('div');el.className='row';
+      el.innerHTML='<button class="grip" type="button" aria-label="Move '+r.act+' for order '+r.c+'. Press up or down arrow.">&#8942;&#8942;</button>'+
+        '<span class="c">Order #'+r.c+'</span><span class="a">'+r.act+'</span><span class="t">'+r.time+'</span>';
+      list.appendChild(el);els[r.id]=el;wire(el,r.id);
+    });
+    layout(null,true);
+  }
+  function layout(skip,instant){
+    order.forEach(function(id,i){
+      if(id===skip)return;
+      var el=els[id];
+      if(instant)el.style.transition='none';
+      el.style.transform='translateY('+(i*P)+'px)';
+      if(instant){void el.offsetHeight;el.style.transition='';}
+    });
+  }
+  function move(id,to){
+    var from=order.indexOf(id);
+    if(to===from||to<0||to>=order.length)return false;
+    order.splice(from,1);order.splice(to,0,id);return true;
+  }
+  function wire(el,id){
+    var grip=el.querySelector('.grip'),startY=0,startTop=0,active=false;
+    el.addEventListener('pointerdown',function(e){
+      if(e.button>0)return;
+      active=true;startY=e.clientY;startTop=order.indexOf(id)*P;
+      el.classList.add('dragging');el.setPointerCapture(e.pointerId);e.preventDefault();
+    });
+    el.addEventListener('pointermove',function(e){
+      if(!active)return;
+      var y=Math.max(0,Math.min((order.length-1)*P,startTop+(e.clientY-startY)));
+      el.style.transform='translateY('+y+'px)';
+      if(move(id,Math.round(y/P)))layout(id);
+    });
+    function end(){
+      if(!active)return;active=false;
+      el.classList.remove('dragging');layout();save();
+    }
+    el.addEventListener('pointerup',end);
+    el.addEventListener('pointercancel',end);
+    grip.addEventListener('keydown',function(e){
+      var d=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;
+      if(!d)return;e.preventDefault();
+      if(move(id,order.indexOf(id)+d)){layout();save();}
+    });
+  }
+  function start(d){
+    if(d&&d.order&&d.order.length===DATA.length&&d.order.every(function(i){return byId[i];}))order=d.order;
+    build();
+  }
+  var h=window.claude&&window.claude.hot;
+  if(h&&h.ready)h.ready(start);else start({});
+})();
+</script>
+</body>
+</html>
