@@ -1,68 +1,259 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EYARC | Paying with PayPal — API Flow</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EYARC · Paying with PayPal — API Flow</title>
 <style>
-:root{--navy:#173455;--blue:#4188d1;--green:#229a78;--muted:#6d8094}*{box-sizing:border-box}body{margin:0;padding:24px 12px;background:#f3f8fc;color:var(--navy);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.widget{max-width:950px;margin:auto;background:#fff;border:1px solid #dbe5ec;border-radius:24px;overflow:hidden;box-shadow:0 18px 50px #1c4a6b10}.header{padding:21px 28px 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.eyebrow{font-size:10px;letter-spacing:.13em;font-weight:850;color:var(--blue);text-transform:uppercase}h2{font-size:23px;letter-spacing:-.03em;margin:3px 0 2px}.header p{font-size:12px;color:var(--muted);margin:0}.counter{background:#eef5fb;color:#698099;font-size:11px;font-weight:800;padding:7px 12px;border-radius:30px;white-space:nowrap}.scene{margin:4px 26px 0;position:relative;height:342px;border-radius:19px;background:linear-gradient(to bottom,#f3f7ff 0 46%,#f8fbfe 46% 100%);border:1px solid #e2ebf2;overflow:hidden}.zone-label{position:absolute;z-index:2;font-size:10px;letter-spacing:.09em;text-transform:uppercase;font-weight:850;color:#3d67a3}.zone-label.external{top:12px;right:18px}.zone-label.local{bottom:11px;left:18px;color:#66849f}.boundary{position:absolute;top:46%;left:0;right:0;border-top:2px dashed #a8c4d6;z-index:1}.boundary span{position:absolute;right:12px;top:-12px;padding:1px 7px;background:#f7fbfa;border-radius:8px;font-size:9px;font-weight:750;color:#8296a9}.paths{position:absolute;z-index:4;inset:0;width:100%;height:100%;pointer-events:none}.path{opacity:.12;transition:opacity .22s,stroke-width .22s;stroke-dasharray:7 7}.path.on{opacity:1;stroke-width:4.5;stroke-dasharray:none;filter:drop-shadow(0 1px 1px #fff)}.node{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;flex-direction:column;background:white;border:1.5px solid #dbe6ef;border-radius:15px;box-shadow:0 3px 0 #e9f1f8;padding:8px 6px;transform:translateX(-50%);transition:border-color .2s,background .2s,box-shadow .2s}.node.active{background:#f0f8ff;border-color:#8cbfea;box-shadow:0 4px 0 #e1effc}.node strong{font-size:13px;margin-top:1px}.node small{font-size:10px;color:#6b8092;white-space:nowrap}.node .drawing{width:89px;height:54px}.node.paypal{top:26px;left:68%;width:170px;height:113px;background:#fbfcff;border-color:#bbcff1}.node.paypal.active{background:#eef5ff;border-color:#6e9fdf;box-shadow:0 4px 0 #dce9fe}.node.frontend{top:211px;left:16%;width:162px;height:111px}.node.api{top:211px;left:50%;width:162px;height:111px}.node.db{top:211px;left:84%;width:162px;height:111px}.node.idle{opacity:.58}.message{position:absolute;z-index:6;top:25px;left:11%;width:288px;min-height:109px;background:#fff;border:2px solid #a9cfee;border-radius:18px;padding:12px 15px 14px;box-shadow:0 6px 0 #e6f2fd,0 9px 19px #1c4a6b0e}.message:after{content:"";position:absolute;bottom:-12px;left:28%;width:18px;height:18px;background:#fff;border-right:2px solid #a9cfee;border-bottom:2px solid #a9cfee;transform:rotate(45deg)}.message.approval{top:10px;left:9%;width:290px}.message.response{border-color:#8dd5b5;box-shadow:0 6px 0 #e3f6ec,0 9px 19px #1c4a6b0e}.message.response:after{border-color:#8dd5b5}.meta{display:flex;gap:8px;align-items:center;margin-bottom:8px}.number{display:grid;place-items:center;width:25px;height:25px;flex-shrink:0;border-radius:50%;background:#dfeeff;color:#236aab;font-size:12px;font-weight:900}.response .number{background:#daf5e7;color:#188565}.speaker{font-size:10px;letter-spacing:.055em;text-transform:uppercase;font-weight:900;color:#6385a5}.response .speaker{color:#188565}.quote{font-size:13.5px;line-height:1.43;font-weight:720;color:#244665;padding-right:8px}.response .quote{color:#1c6752}.emoji{position:absolute;top:10px;right:12px;font-size:18px}.legend{display:flex;justify-content:center;gap:20px;margin:13px 0 0;color:#6b8195;font-size:11px;flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:7px}.swatch{width:19px;height:3px;border-radius:3px;background:var(--blue)}.swatch.green{background:var(--green)}.nav{padding:17px 27px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}.dots{display:flex;gap:7px}.dot{border:0;border-radius:20px;width:12px;height:8px;background:#dfe8f1;cursor:pointer}.dot.current{width:22px;background:#367dc1}.buttons{display:flex;gap:9px}.btn{font:750 12px system-ui;border:1px solid #d2e0eb;border-radius:11px;background:white;padding:10px 17px;color:#36546d;cursor:pointer}.btn.primary{background:#183858;border-color:#183858;color:#fff}.btn:disabled{opacity:.35;cursor:default}.btn:focus-visible,.dot:focus-visible{outline:3px solid #75ade8;outline-offset:3px}@media(max-width:630px){body{padding:8px}.header{padding:16px 14px 8px}h2{font-size:19px}.header p{font-size:11px}.counter{font-size:10px}.scene{margin:4px 9px 0;height:295px}.zone-label{font-size:8px}.zone-label.external{right:8px;top:5px}.zone-label.local{bottom:5px;left:8px}.node{padding:5px 2px;border-radius:11px}.node .drawing{width:65px;height:44px}.node strong{font-size:11px}.node small{font-size:8px}.node.paypal{top:28px;width:121px;height:99px;left:75%}.node.frontend,.node.api,.node.db{top:205px;width:30%;height:81px}.node.frontend{left:16%}.node.api{left:50%}.node.db{left:84%}.message{top:21px;left:2.5%;width:53%;min-height:109px;padding:9px 10px}.quote{font-size:11px;padding-right:0}.speaker{font-size:8px}.number{width:21px;height:21px;font-size:10px}.emoji{font-size:13px;right:7px;top:7px}.boundary{top:50%}.message.approval{top:15px;left:2.5%;width:53%}.legend{font-size:10px;gap:10px}.nav{padding:16px 12px 18px}.btn{padding:9px 10px;font-size:11px}.dots{gap:5px}.dot{width:8px}.dot.current{width:16px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
-<section class="widget" aria-label="PayPal checkout API walkthrough"><header class="header"><div><div class="eyebrow">A little API adventure ✨</div><h2>Making a payment with PayPal 🛍️</h2><p>Follow your sweatpants from checkout to payment confirmation.</p></div><div class="counter" id="counter">Step 1 of 14</div></header>
-<div class="scene">
-  <div class="zone-label external">🌍 Another company's app · PayPal</div><div class="zone-label local">🏠 Your shopping app · Store</div><div class="boundary"><span>Different apps</span></div>
-  <svg class="paths" id="paths" viewBox="0 0 900 342" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="requestHead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#4188d1"/></marker><marker id="responseHead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#229a78"/></marker></defs>
-   <path id="frontToApi" class="path" stroke="#4188d1" stroke-width="3.5" fill="none" stroke-linecap="round" marker-end="url(#requestHead)"/>
-   <path id="apiToDb" class="path" stroke="#4188d1" stroke-width="3.5" fill="none" stroke-linecap="round" marker-end="url(#requestHead)"/>
-   <path id="dbToApi" class="path" stroke="#229a78" stroke-width="3.5" fill="none" stroke-linecap="round" marker-end="url(#responseHead)"/>
-   <path id="frontToPayPal" class="path" stroke="#4188d1" stroke-width="3.5" fill="none" stroke-linecap="round" marker-end="url(#requestHead)"/>
-   <path id="payPalToFront" class="path" stroke="#229a78" stroke-width="3.5" fill="none" stroke-linecap="round" marker-end="url(#responseHead)"/>
-   <path id="apiToPayPal" class="path" stroke="#4188d1" stroke-width="3.5" fill="none" stroke-linecap="round" marker-end="url(#requestHead)"/>
-   <path id="payPalToApi" class="path" stroke="#229a78" stroke-width="3.5" fill="none" stroke-linecap="round" marker-end="url(#responseHead)"/>
-   <path id="apiToFront" class="path" stroke="#229a78" stroke-width="3.5" fill="none" stroke-linecap="round" marker-end="url(#responseHead)"/>
-  </svg>
-  <div class="message" id="message" role="status" aria-live="polite"><div class="meta"><span class="number" id="number">1</span><span class="speaker" id="speaker"></span></div><div class="quote" id="quote"></div><span class="emoji" id="emoji">🛒</span></div>
-  <div class="node paypal" id="paypal"><svg class="drawing" viewBox="0 0 120 80" aria-hidden="true"><rect x="24" y="9" width="72" height="55" rx="12" fill="#dcecff" stroke="#2f6aa8" stroke-width="2.5"/><circle cx="60" cy="35" r="18" fill="#fff"/><text x="60" y="43" font-size="24" font-style="italic" font-weight="900" fill="#14518e" text-anchor="middle">P</text><path d="M37 58h46" stroke="#8fb7e5" stroke-width="3" stroke-linecap="round"/></svg><strong>PayPal API</strong><small>Secure payment service</small></div>
-  <div class="node frontend" id="frontend"><svg class="drawing" viewBox="0 0 120 80" aria-hidden="true"><rect x="12" y="5" width="96" height="63" rx="8" fill="#d3eafa" stroke="#3b82ba" stroke-width="3"/><rect x="20" y="14" width="80" height="46" rx="4" fill="white"/><text x="60" y="26" font-size="10" text-anchor="middle" fill="#2871a8" font-weight="900">SHOP</text><path d="M42 35h36l-4 16H47z" stroke="#3b82ba" stroke-width="2" fill="#f9d9e2"/><path d="M42 35l-5-6" stroke="#3b82ba" stroke-width="2"/><circle cx="50" cy="56" r="2" fill="#3b82ba"/><circle cx="72" cy="56" r="2" fill="#3b82ba"/></svg><strong>Frontend</strong><small>Shopping website</small></div>
-  <div class="node api" id="api"><svg class="drawing" viewBox="0 0 120 80" aria-hidden="true"><rect x="25" y="11" width="70" height="23" rx="7" fill="#d9e9f8" stroke="#5c91c3" stroke-width="2.5"/><rect x="25" y="40" width="70" height="23" rx="7" fill="#d9e9f8" stroke="#5c91c3" stroke-width="2.5"/><circle cx="82" cy="22" r="4" fill="#7bcbb6"/><circle cx="82" cy="51" r="4" fill="#7bcbb6"/></svg><strong>API</strong><small>Store's backend</small></div>
-  <div class="node db" id="db"><svg class="drawing" viewBox="0 0 120 80" aria-hidden="true"><path d="M30 18v40c0 12 60 12 60 0V18" fill="#d9edfa" stroke="#5c91c3" stroke-width="3"/><ellipse cx="60" cy="18" rx="30" ry="10" fill="#b8dcf4" stroke="#5c91c3" stroke-width="3"/><path d="M30 39c0 12 60 12 60 0" stroke="#5c91c3" stroke-width="2" fill="none"/></svg><strong>Database</strong><small>Prices &amp; orders</small></div>
-</div>
-<div class="legend"><span><i class="swatch"></i>Requests</span><span><i class="swatch green"></i>Responses</span><span>💳 PayPal handles the $24 payment</span></div>
-<footer class="nav"><div class="dots" id="dots" aria-label="Choose a step"></div><div class="buttons"><button id="back" class="btn" type="button">← Back</button><button id="next" class="btn primary" type="button">Next step →</button></div></footer>
-</section>
+:root{--bg:#f4f2ec;--paper:#fffdf9;--ink:#20222a;--muted:#616878;--line:#e5e3dc;--line-strong:#d6d1c5;--yellow:#ffe600;--green:#5fd6a2;--green-deep:#21936a;--shadow:0 24px 60px rgba(27,34,49,.08)}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:radial-gradient(circle at top left,#fff8ca 0,transparent 22%),linear-gradient(180deg,#f6f4ef 0%,#f1efe8 100%)}
+main{max-width:1144px;margin:auto;padding:16px 22px 20px}
+button{font:inherit;cursor:pointer}button:disabled{cursor:default;opacity:.45}button:focus-visible{outline:3px solid #80aff1;outline-offset:3px}
+.scene{background:rgba(255,255,255,.76);border:1px solid #ebe7dc;border-radius:28px;padding:20px 24px;box-shadow:var(--shadow)}
+.lesson-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:5px}
+h1{font-size:clamp(22px,3.2vw,32px);line-height:1.1;letter-spacing:-.9px;margin:8px 0 4px}
+.subtitle{color:var(--muted);margin:0;font-size:14px}
+.counter{flex:none;border-radius:999px;border:1px solid var(--line);background:#fff;padding:7px 12px;color:#616878;font-weight:750;font-size:12px}
+.network-scroll{margin:12px 0 0;overflow:auto;border:1px solid #e7e3d9;border-radius:16px;background:#fffdf9}
+.network{display:block;width:100%;height:auto;max-height:385px;min-width:720px}
+.legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:#616878;font-size:11px;margin:1px 0 13px}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:18px;height:3px;border-radius:9px;background:#b98a00}.legend i.return{background:#258565}
+.flow-action{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:16px;align-items:center;border-block:1px solid var(--line);padding:13px 0;margin-bottom:14px}
+.coach{position:relative;background:#ffe600;color:#24232b;border:2px solid #24232b;border-radius:12px;padding:11px 15px;box-shadow:4px 4px 0 #24232b;min-height:79px;}
+.speaker{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;margin-bottom:4px}
+.speaker .emoji{font-size:17px;margin-left:auto;line-height:1}
+.quote{font-size:17px;line-height:1.3;font-weight:850;letter-spacing:-.2px}
+.explain{padding:0 4px 0 3px}.explain strong{display:block;font-size:16px;line-height:1.25;letter-spacing:-.2px;margin-bottom:4px}.explain p{font-size:13px;color:#596170;margin:0;line-height:1.45}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:0}
+.dots{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.dot{border:0;padding:0;width:12px;height:7px;border-radius:9px;background:#dedfdc}.dot.done{background:#bcdccf}.dot.current{background:#d1b500;width:23px;box-shadow:0 0 0 2px #fff7ca}
+.buttons{display:flex;gap:8px}.secondary,.primary{border:1px solid var(--line-strong);background:#fff;color:#313641;border-radius:12px;padding:9px 14px;font-size:13px;font-weight:750;white-space:nowrap}
+.primary{background:var(--yellow);border-color:#e5ce00;color:#24232b;box-shadow:0 6px 14px #ffe60030}.primary:hover{background:#f7df00}.secondary:hover:not(:disabled){background:#f7f5ef}
+.footnote{margin:12px 8px 0;font-size:11px;text-align:center;color:#737987}
+@media(max-width:760px){main{padding:12px}.scene{padding:15px;border-radius:22px}.flow-action{grid-template-columns:1fr;gap:12px}.coach{min-height:0}.network{max-height:none}.network-scroll{margin-top:10px}}
+@media(max-width:490px){.lesson-top{gap:8px}.counter{font-size:10px;padding:6px 8px}.nav{flex-wrap:wrap}.buttons{margin-left:auto}.legend{gap:10px}}
+
+.technical{margin:0 0 4px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.technical[hidden]{display:none}
+.technical summary{padding:11px 14px;font-weight:700;font-size:13px;color:#48505d;cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px}
+.technical summary::-webkit-details-marker{display:none}
+.technical summary::before{content:"▸";font-size:13px;color:#687180}
+.technical[open] summary::before{content:"▾"}
+.technical summary:hover{background:#faf9f5}
+.technical summary:focus-visible{outline:3px solid #80aff1;outline-offset:-3px}
+.payload-type{margin-left:auto;color:#7a8291;font:700 10px ui-monospace,SFMono-Regular,Consolas,monospace;border:1px solid #e5e3dc;border-radius:5px;padding:3px 6px}
+.payload-body{padding:0 12px 12px}.payload-note{color:var(--muted);font-size:12px;margin:0 2px 8px}
+.payload-code{margin:0;border-radius:9px;background:#232734;color:#edf0f6;padding:13px 15px;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+
+</style>
+</head>
+<body><main>
+<section class="scene" aria-label="PayPal checkout API walkthrough">
+<header class="lesson-top"><div><h1>Making a payment with PayPal 🛍️</h1><p class="subtitle">Follow your sweatpants from checkout to payment confirmation.</p></div><div class="counter" id="counter">Step 1 of 15</div></header>
+<div class="network-scroll" id="network"></div>
+<div class="legend"><span><i></i>Request goes out</span><span><i class="return"></i>Response comes back</span><span>💳 PayPal handles the $24 payment</span></div>
+<div class="flow-action" aria-live="polite"><div class="coach"><div class="speaker"><span id="bubble-from"></span><span id="bubble-emoji" class="emoji"></span></div><div class="quote" id="bubble-text"></div></div><div class="explain"><strong id="step-title"></strong><p id="step-description"></p></div></div>
+<details class="technical" id="technical" hidden><summary><span id="payload-title"></span><span class="payload-type" id="payload-type"></span></summary><div class="payload-body"><p class="payload-note" id="payload-note"></p><pre class="payload-code"><code id="payload-code"></code></pre></div></details>
+<footer class="nav"><div class="dots" id="dots" aria-label="Choose a step"></div><div class="buttons"><button id="back" class="secondary" type="button">← Back</button><button id="next" class="primary" type="button">Next step →</button></div></footer>
+</section><p class="footnote">Illustrative checkout simulation only. No real payments or credentials are used. PayPal’s separate approval screen is omitted for simplicity. Actual integrations also require authentication, validation, duplicate-payment protection, and error handling.</p>
+</main>
 <script>
-// Reusable walkthrough: one action and one highlighted route per step.
-// Simplified checkout story: get the order ready, customer approves, payment completes.
 const steps=[
- {speaker:'You',quote:'“A $24 pair of emotional-support sweatpants? Add to cart. That exam never happened.”',emoji:'🛍️',direction:'intro',path:null,active:['frontend']},
- {speaker:'Store Frontend → Store API',quote:'“Checkout time! Can you get the details for these sweatpants?”',emoji:'🛒',direction:'request',path:'frontToApi',active:['frontend','api']},
- {speaker:'Store API → Store Database',quote:'“Quick question: how much are these legendary sweatpants, and do we have a pair left?”',emoji:'🔎',direction:'request',path:'apiToDb',active:['api','db']},
- {speaker:'Store Database → Store API',quote:'“One pair in stock. Total: $24. Retail therapy is a go.”',emoji:'📋',direction:'response',path:'dbToApi',active:['db','api']},
- {speaker:'Store API → PayPal API',quote:'“Hey PayPal! Our shopper wants to spend $24. Can you get checkout ready?”',emoji:'💳',direction:'request',path:'apiToPayPal',active:['api','paypal']},
- {speaker:'PayPal API → Store API',quote:'“All set! Send them over so they can give the $24 purchase a thumbs-up.”',emoji:'🧾',direction:'response',path:'payPalToApi',active:['paypal','api']},
- {speaker:'Store API → Store Frontend',quote:'“PayPal’s ready! Time for one final ‘yes, I want these sweatpants.’”',emoji:'📲',direction:'response',path:'apiToFront',active:['api','frontend']},
- {speaker:'You → PayPal Checkout',quote:'“Yes, I approve paying $24 for the sweatpants. Financial healing begins now.”',emoji:'✅',direction:'approval',path:'frontToPayPal',active:['frontend','paypal']},
- {speaker:'PayPal Checkout → Store Frontend',quote:'“Approved! Back to the store to wrap up your sweatpants order.”',emoji:'🎟️',direction:'response',path:'payPalToFront',active:['paypal','frontend']},
- {speaker:'Store Frontend → Store API',quote:'“They said yes! Let’s finish checking out before they change their mind.”',emoji:'📨',direction:'request',path:'frontToApi',active:['frontend','api']},
- {speaker:'Store API → PayPal API',quote:'“PayPal, can you finish the $24 payment and tell us if it worked?”',emoji:'🔒',direction:'request',path:'apiToPayPal',active:['api','paypal']},
- {speaker:'PayPal API → Store API',quote:'“Success! The $24 payment went through. Sweatpants victory!”',emoji:'💸',direction:'response',path:'payPalToApi',active:['paypal','api']},
- {speaker:'Store API → Store Database',quote:'“Save this order as paid. These sweatpants have found their forever home.”',emoji:'📦',direction:'request',path:'apiToDb',active:['api','db']},
- {speaker:'Store API → Frontend',quote:'“Order confirmed! The sweatpants are yours. Your accounting score, unfortunately, remains unchanged.”',emoji:'🎉',direction:'response',path:'apiToFront',active:['api','frontend']}
+ {title:"You add sweatpants to your cart",description:"You add one pair of $24 sweatpants to your cart and start checkout.",who:'You',message:'“A $24 pair of emotional-support sweatpants? Add to cart. That exam never happened.”',emoji:'🛍️',direction:'request',path:null,active:['frontend']},
+ {title:"The frontend requests checkout",description:"The store sends the product ID and quantity to its own API.",who:'Store Frontend → Store API',message:'“Checkout time! Can you get the details for these sweatpants?”',emoji:'🛒',direction:'request',path:'frontToApi',active:['frontend','api']},
+ {title:"The API looks up the product",description:"The store backend checks the current price and availability in its database.",who:'Store API → Store Database',message:'“Quick question: how much are these legendary sweatpants, and do we have a pair left?”',emoji:'🔎',direction:'request',path:'apiToDb',active:['api','db']},
+ {title:"The database returns the product details",description:"The backend receives the trusted price and stock information; the total is $24.",who:'Store Database → Store API',message:'“One pair in stock. Total: $24. Retail therapy is a go.”',emoji:'📋',direction:'response',path:'dbToApi',active:['db','api']},
+ {title:"The store creates a PayPal order",description:"The store’s API requests a $24 PayPal order using server-side credentials. No payment has been captured yet.",who:'Store API → PayPal API',message:'“Hey PayPal! Our shopper wants to spend $24. Can you get checkout ready?”',emoji:'💳',direction:'request',path:'apiToPayPal',active:['api','paypal']},
+ {title:"PayPal returns a checkout order",description:"The PayPal API returns an order ID and approval information. The order is created, not paid.",who:'PayPal API → Store API',message:'“All set! Send them over so they can give the $24 purchase a thumbs-up.”',emoji:'🧾',direction:'response',path:'payPalToApi',active:['paypal','api']},
+ {title:"The store opens PayPal checkout",description:"The store API sends the checkout information to the frontend, which can open PayPal’s approval screen.",who:'Store API → Store Frontend',message:'“PayPal’s ready! Time for one final ‘yes, I want these sweatpants.’”',emoji:'📲',direction:'response',path:'apiToFront',active:['api','frontend']},
+ {title:"You approve the purchase at PayPal",description:"You review and approve $24 in PayPal’s own checkout interface. Payment credentials never pass through the merchant’s frontend or backend.",who:'You → PayPal',message:'“Yes, I approve paying $24 for the sweatpants. Financial healing begins now.”',emoji:'✅',direction:'request',path:'frontToPayPal',active:['frontend','paypal']},
+ {title:"PayPal returns you to the store",description:"PayPal notifies the store frontend that the shopper approved the order. Approval is not a captured payment.",who:'PayPal → Store Frontend',message:'“Approved! Back to the store to wrap up your sweatpants order.”',emoji:'🎟️',direction:'response',path:'payPalToFront',active:['paypal','frontend']},
+ {title:"The frontend asks the store to finalize",description:"The frontend sends the approved order ID to the store API, which validates that it belongs to this checkout.",who:'Store Frontend → Store API',message:'“They said yes! Let’s finish checking out before they change their mind.”',emoji:'📨',direction:'request',path:'frontToApi',active:['frontend','api']},
+ {title:"The store API requests capture",description:"The store backend asks PayPal to capture the approved $24 payment. The request uses server-held authorization.",who:'Store API → PayPal API',message:'“PayPal, can you finish the $24 payment and tell us if it worked?”',emoji:'🔒',direction:'request',path:'apiToPayPal',active:['api','paypal']},
+ {title:"PayPal confirms the payment",description:"PayPal returns capture details. The store checks that the capture succeeded and matches the expected $24 amount.",who:'PayPal API → Store API',message:'“Success! The $24 payment went through. Sweatpants victory!”',emoji:'💸',direction:'response',path:'payPalToApi',active:['paypal','api']},
+ {title:"The store saves the paid order",description:"Only after verifying the payment does the store write the paid order and capture ID to its database.",who:'Store API → Store Database',message:'“Save this order as paid. These sweatpants have found their forever home.”',emoji:'📦',direction:'request',path:'apiToDb',active:['api','db']},
+ {title:'The database confirms the saved order',description:'The store database returns the saved order ID and paid status, so the backend knows the order was recorded.',who:'Store Database → Store API',message:'“Order saved as paid. The sweatpants era has officially begun.”',emoji:'✅',direction:'response',path:'dbToApi',active:['db','api']},
+ {title:"The frontend shows order confirmation",description:"After the store verifies the payment and saves the order, its API tells the frontend that checkout is complete.",who:'Store API → Frontend',message:'“Order confirmed! The sweatpants are yours. Your accounting score, unfortunately, remains unchanged.”',emoji:'🎉',direction:'response',path:'apiToFront',active:['api','frontend']}
 ];
 let current=0;const $=id=>document.getElementById(id);
-function positionArrows(){
- const scene=document.querySelector('.scene').getBoundingClientRect();
- const rect=id=>$(id).getBoundingClientRect();
- const f=rect('frontend'),a=rect('api'),p=rect('paypal'),d=rect('db');
- const rx=x=>x-scene.left,ry=y=>y-scene.top;
- const fy=ry(f.top+f.height*.46),ay=ry(a.top+a.height*.46),dy=ry(d.top+d.height*.46);
- const set=(id,coords)=>$(id).setAttribute('d',coords);
- set('frontToApi',`M${rx(f.right)+3} ${fy-10} L${rx(a.left)-9} ${ay-10}`);
- set('apiToFront',`M${rx(a.left)-9} ${ay+12} L${rx(f.right)+3} ${fy+12}`);
- set('apiToDb',`M${rx(a.right)+3} ${ay-10} L${rx(d.left)-9} ${dy-10}`);
- set('dbToApi',`M${rx(d.left)-9} ${dy+12} L${rx(a.right)+3} ${ay+12}`);
- set('apiToPayPal',`M${rx(a.right)-23} ${ry(a.top)-6} L${rx(p.left)+22} ${ry(p.bottom)+5}`);
- set('payPalToApi',`M${rx(p.left)+44} ${ry(p.bottom)+5} L${rx(a.right)-5} ${ry(a.top)-6}`);
- // The customer approves through PayPal checkout.
- set('frontToPayPal',`M${rx(f.right)-7} ${ry(f.top)-5} Q${rx(f.right)+45} ${ry(p.bottom)-24} ${rx(p.left)+8} ${ry(p.top+p.height*.65)}`);
- set('payPalToFront',`M${rx(p.left)+11} ${ry(p.top+p.height*.83)} Q${rx(f.right)+61} ${ry(p.bottom)+10} ${rx(f.right)-12} ${ry(f.top)-6}`);
- $('paths').setAttribute('viewBox',`0 0 ${scene.width} ${scene.height}`);
+const payloads={
+  "1": {
+    "type": "JSON",
+    "title": "View JSON checkout request",
+    "note": "The frontend supplies the item and quantity. The backend—not the browser—determines the correct price.",
+    "code": "{\n  \"sku\": \"SW-24\",\n  \"quantity\": 1\n}"
+  },
+  "2": {
+    "type": "SQL",
+    "title": "View SQL query",
+    "note": "Illustrative lookup to verify the current price and stock.",
+    "code": "SELECT price, stock\nFROM products\nWHERE sku = 'SW-24';"
+  },
+  "3": {
+    "type": "JSON",
+    "title": "View query result",
+    "note": "Simplified JSON representation of the database result: one pair is available at $24.",
+    "code": "[\n  {\n    \"price\": 24.0,\n    \"stock\": 1\n  }\n]"
+  },
+  "4": {
+    "type": "JSON",
+    "title": "View PayPal order request",
+    "note": "Example POST /v2/checkout/orders body. The store uses the verified total and server-held access token.",
+    "code": "{\n  \"intent\": \"CAPTURE\",\n  \"purchase_units\": [\n    {\n      \"amount\": {\n        \"currency_code\": \"USD\",\n        \"value\": \"24.00\"\n      }\n    }\n  ]\n}"
+  },
+  "5": {
+    "type": "JSON",
+    "title": "View PayPal order response",
+    "note": "Illustrative order-creation response. The approval URL and order ID are placeholders. CREATED does not mean paid.",
+    "code": "{\n  \"id\": \"DEMO-ORDER-123\",\n  \"status\": \"CREATED\",\n  \"links\": [\n    {\n      \"rel\": \"approve\",\n      \"href\": \"https://example.invalid/paypal/approve?token=DEMO-ORDER-123\"\n    }\n  ]\n}"
+  },
+  "6": {
+    "type": "JSON",
+    "title": "View JSON checkout response",
+    "note": "The store frontend receives an order identifier and approval information so it can open the PayPal checkout screen.",
+    "code": "{\n  \"orderId\": \"DEMO-ORDER-123\",\n  \"approvalUrl\": \"https://example.invalid/paypal/approve?token=DEMO-ORDER-123\",\n  \"total\": \"24.00\"\n}"
+  },
+  "7": {
+    "type": "JSON",
+    "title": "View approval details",
+    "note": "Illustrative JSON representation of opening the hosted checkout and approving the order. The browser navigation and user approval are not a JSON payment API call.",
+    "code": "{\n  \"orderId\": \"DEMO-ORDER-123\",\n  \"action\": \"approve\",\n  \"amount\": \"24.00\"\n}"
+  },
+  "8": {
+    "type": "JSON",
+    "title": "View approval notification",
+    "note": "Simplified PayPal approval event. The orderID identifies the approved order; an approval event alone is not proof of capture.",
+    "code": "{\n  \"orderID\": \"DEMO-ORDER-123\"\n}"
+  },
+  "9": {
+    "type": "JSON",
+    "title": "View capture request to store",
+    "note": "The frontend passes the approved order ID to the store backend, which checks the order before capturing it.",
+    "code": "{\n  \"orderId\": \"DEMO-ORDER-123\"\n}"
+  },
+  "10": {
+    "type": "JSON",
+    "title": "View PayPal capture request",
+    "note": "Simplified JSON representation of a server-side POST request to the capture endpoint. The request may have an empty body; the server holds the authorization token.",
+    "code": "{\n  \"method\": \"POST\",\n  \"path\": \"/v2/checkout/orders/DEMO-ORDER-123/capture\"\n}"
+  },
+  "11": {
+    "type": "JSON",
+    "title": "View PayPal capture response",
+    "note": "Illustrative subset of PayPal’s response. The backend checks the capture status and verifies the amount and currency before recording the order.",
+    "code": "{\n  \"id\": \"DEMO-ORDER-123\",\n  \"status\": \"COMPLETED\",\n  \"purchase_units\": [\n    {\n      \"payments\": {\n        \"captures\": [\n          {\n            \"id\": \"DEMO-CAPTURE-456\",\n            \"status\": \"COMPLETED\",\n            \"amount\": {\n              \"currency_code\": \"USD\",\n              \"value\": \"24.00\"\n            }\n          }\n        ]\n      }\n    }\n  ]\n}"
+  },
+  "12": {
+    "type": "SQL",
+    "title": "View SQL insert",
+    "note": "Illustrative insert of the verified paid order. Real applications should also protect against duplicate capture and order records.",
+    "code": "INSERT INTO orders\n  (paypal_order_id, capture_id, sku, quantity, total, status)\nVALUES\n  ('DEMO-ORDER-123', 'DEMO-CAPTURE-456', 'SW-24', 1, 24.00, 'paid')\nRETURNING id, status;"
+  },
+  "13": {
+    "type": "JSON",
+    "title": "View saved order result",
+    "note": "Simplified JSON representation of the database result confirming the local order has been saved.",
+    "code": "[\n  {\n    \"id\": 101,\n    \"status\": \"paid\"\n  }\n]"
+  },
+  "14": {
+    "type": "JSON",
+    "title": "View order confirmation JSON",
+    "note": "The store returns confirmation to its frontend after both payment capture and local order storage have succeeded.",
+    "code": "{\n  \"orderId\": 101,\n  \"status\": \"paid\",\n  \"total\": 24.0,\n  \"currency\": \"USD\"\n}"
+  }
+};
+
+const edges=[
+ {id:'frontToApi',x1:242,y1:251,x2:420,y2:251,lx:331,ly:227,anchor:'middle'},
+ {id:'apiToFront',x1:420,y1:310,x2:242,y2:310,lx:331,ly:286,anchor:'middle',response:true},
+ {id:'apiToDb',x1:540,y1:251,x2:781,y2:251,lx:661,ly:227,anchor:'middle'},
+ {id:'dbToApi',x1:781,y1:310,x2:540,y2:310,lx:661,ly:286,anchor:'middle',response:true},
+ {id:'frontToPayPal',x1:145,y1:217,x2:425,y2:72,lx:234,ly:108,anchor:'middle'},
+ {id:'payPalToFront',x1:434,y1:104,x2:192,y2:217,lx:348,ly:200,anchor:'middle',response:true},
+ {id:'apiToPayPal',x1:451,y1:214,x2:451,y2:141,lx:420,ly:170,anchor:'end'},
+ {id:'payPalToApi',x1:509,y1:141,x2:509,y2:214,lx:539,ly:170,anchor:'start',response:true}
+];
+function dataPacket(e){
+ const type=payloads[current].type,dx=e.x2-e.x1,dy=e.y2-e.y1,length=Math.hypot(dx,dy);
+ const centerX=(e.x1+e.x2)/2,centerY=(e.y1+e.y2)/2;
+ const pad=Math.abs(dx)>100?33:19;
+ const fromX=e.x1+dx/length*pad,fromY=e.y1+dy/length*pad,toX=e.x2-dx/length*pad,toY=e.y2-dy/length*pad;
+ const animate=typeof matchMedia!=='function'||!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const fill=e.response?'#dff5e9':'#fff3b0',stroke=e.response?'#258565':'#a16b00',ink=e.response?'#185c48':'#705000';
+ const art=type==='JSON'
+  ? '<text x="0" y="4" text-anchor="middle" font-size="19" font-weight="850" font-family="ui-monospace,monospace" fill="'+ink+'">{ }</text>'
+  : '<path d="M-10 -12H4L11 -5V10H-10Z" fill="#fff" stroke="'+ink+'" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 -12V-5H11M-5 -2H6M-5 3H6" stroke="'+ink+'" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+ return `<g transform="translate(${centerX} ${centerY})" class="data-packet" aria-label="${type} data packet"><rect x="-26" y="-18" width="52" height="37" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/><g transform="translate(0 -3) scale(.85)">${art}</g><text x="0" y="15" text-anchor="middle" font-size="9" font-weight="850" letter-spacing=".5" fill="${ink}">${type}</text>${animate?`<animateTransform attributeName="transform" type="translate" from="${fromX} ${fromY}" to="${toX} ${toY}" dur="2.6s" repeatCount="indefinite"/>`:''}</g>`;
 }
-function render(){const s=steps[current];$('counter').textContent=`Step ${current+1} of ${steps.length}`;$('number').textContent=current+1;$('speaker').textContent=s.speaker;$('quote').textContent=s.quote;$('emoji').textContent=s.emoji;$('message').classList.toggle('response',s.direction==='response');$('message').classList.toggle('approval',s.direction==='approval');for(const id of ['frontToApi','apiToDb','dbToApi','apiToPayPal','payPalToApi','frontToPayPal','payPalToFront','apiToFront'])$(id).classList.toggle('on',s.path===id);for(const id of ['frontend','api','paypal','db']){$(id).classList.toggle('active',s.active.includes(id));$(id).classList.toggle('idle',!s.active.includes(id));}$('back').disabled=current===0;$('next').textContent=current===steps.length-1?'↺ Start over':'Next step →';$('dots').replaceChildren(...steps.map((_,i)=>{const b=document.createElement('button');b.type='button';b.className='dot'+(i===current?' current':'');b.setAttribute('aria-label',`Step ${i+1}`);if(i===current)b.setAttribute('aria-current','step');b.addEventListener('click',()=>{current=i;render()});return b;}));positionArrows();}
-window.addEventListener('resize',positionArrows);$('back').addEventListener('click',()=>{current=Math.max(0,current-1);render()});$('next').addEventListener('click',()=>{current=(current+1)%steps.length;render()});render();
+function spinner(x,y,r=6){
+ const motion=typeof matchMedia!=='function'||!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="none" stroke="#697182" stroke-width="2"/><path d="M0 -${r} A${r} ${r} 0 0 1 ${r} 0" fill="none" stroke="#ffe600" stroke-width="2" stroke-linecap="round">${motion?'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur=".85s" repeatCount="indefinite"/>':''}</path></g>`;
+}
+function pants(x,y){
+ return `<g transform="translate(${x} ${y})"><rect width="39" height="41" rx="5" fill="#e7e1d5"/><path d="M10 6h19l2 6-2 24h-8l-2-17-2 17H9l-2-24z" fill="#84909f" stroke="#4e5968" stroke-width="1.15" stroke-linejoin="round"/><path d="M9 11h21M17 7l-1 7m6-7 1 7M9 32h8m4 0h8" stroke="#4e5968" stroke-width="1.1" stroke-linecap="round" fill="none"/></g>`;
+}
+function storeScreen(){
+ const state=current===0?'Cart ready':current<=5?'Preparing checkout':current===6?'Continue to PayPal':current===7?'PayPal checkout open':current===8?'Approval received':current<=13?'Finalizing checkout…':'Order confirmed';
+ const loading=(current>=1&&current<=5)||(current>=9&&current<=13);
+ const complete=current===14;
+ const statusColor=complete?'#a4f0cb':loading?'#ffe600':'#d6dae5';
+ return `<g transform="translate(56 225)" aria-label="${state}"><title>${state}</title><rect width="178" height="108" rx="11" fill="#242936"/><rect x="6" y="6" width="166" height="96" rx="6" fill="#1b202b"/><rect x="6" y="6" width="166" height="25" rx="6" fill="#343c50"/><path d="M6 25H172V31H6Z" fill="#343c50"/><circle cx="20" cy="18.5" r="7" fill="#ffe600"/><path d="M16 17h8l-1 5h-6zM16 17l-1-2" stroke="#252936" stroke-width="1.1" fill="none"/><text x="31" y="21.5" font-size="10" font-weight="850" fill="#fff">YOUR STORE</text><text x="161" y="21.5" font-size="8" text-anchor="end" fill="#d6dae5">Cart</text>${pants(11,36)}<text x="58" y="49" font-size="11.5" font-weight="800" fill="#fff">Sweatpants</text><text x="58" y="68" font-size="14.5" font-weight="850" fill="${complete?'#a4f0cb':'#fff'}">$24.00</text><text x="161" y="68" text-anchor="end" font-size="9" fill="#c5c9d5">Qty 1</text><rect x="11" y="79" width="156" height="17" rx="5" fill="${complete?'#275443':current===6?'#ffe600':'#2f3746'}"/>${loading?spinner(20,87.5,4.5):''}<text x="${loading?29:89}" y="90.8" text-anchor="${loading?'start':'middle'}" font-size="9.5" font-weight="750" fill="${current===6?'#252936':statusColor}">${state}</text><path d="M89 108v10M67 118h44" stroke="#242936" stroke-width="5" stroke-linecap="round"/></g>`;
+}
+function apiServer(x,y,paypal){
+ return `<g transform="translate(${x} ${y})"><rect x="13" y="2" width="64" height="76" rx="9" fill="#293343"/>${[0,1,2].map(i=>`<rect x="21" y="${11+i*21}" width="48" height="16" rx="4" fill="#53647a"/><circle cx="29" cy="${19+i*21}" r="3" fill="#9be5bd"/><path d="M39 ${19+i*21}h21" stroke="#b5c6db" stroke-width="2"/>`).join('')}${paypal?'<circle cx="77" cy="9" r="15" fill="#eaf2ff" stroke="#fff" stroke-width="2"/><text x="78" y="15" text-anchor="middle" font-size="18" font-weight="900" font-style="italic" fill="#174485">P</text><text x="81" y="13" text-anchor="middle" font-size="13" font-weight="900" font-style="italic" fill="#1686c7">P</text>':''}</g>`;
+}
+function network(s){
+ const stage=current<=6?0:current<=8?1:current<=11?2:3;
+ const phaseStart=[0,7,9,12][stage];
+ const labels={
+ frontToApi:stage>=2?'Finalize checkout':'Request checkout',
+ apiToFront:stage===3?'Confirm order':'Return checkout',
+ apiToDb:stage===3?'Save paid order':'Check price &amp; stock',
+ dbToApi:stage===3?'Confirm save':'Return product details',
+ frontToPayPal:'Approve at PayPal',payPalToFront:'Return to store',
+ apiToPayPal:stage>=2?'Capture payment':'Create order',
+ payPalToApi:stage>=2?'Capture result':'Return order'
+ };
+ const lines=edges.filter(e=>stage===1||!['frontToPayPal','payPalToFront'].includes(e.id)).map((e,i)=>{
+  const active=s.path===e.id,done=steps.slice(phaseStart,current).some(step=>step.path===e.id);
+  const color=active?(e.response?'#258565':'#a16b00'):done?(e.response?'#258565':'#c5a94e'):'#a7adb7';
+  const mark='arrow-'+i;
+  return `<g><defs><marker id="${mark}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="${color}"/></marker></defs><path d="M${e.x1} ${e.y1} L${e.x2} ${e.y2}" stroke="${color}" stroke-width="${active?3.5:2}" fill="none" marker-end="url(#${mark})"/><text x="${e.lx}" y="${e.ly}" text-anchor="${e.anchor}" fill="${color}" font-size="13" font-weight="650">${labels[e.id]}</text>${active?dataPacket(e):''}</g>`;
+ }).join('');
+ const highlighting=k=>s.active.includes(k);
+ const color=k=>highlighting(k)?(s.direction==='response'?'#dff5e9':'#fff0a5'):'#e8edf4';
+ const halo=(k,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color(k)}"/>`;
+ return `<svg class="network" viewBox="0 0 960 385" role="img" aria-label="PayPal and store are separated by a dotted boundary. Store frontend, store API, database and PayPal API. Current step ${current+1}.">
+ <rect width="960" height="174" fill="#eff5ff"/><rect y="174" width="960" height="211" fill="#fffdf9"/>
+ <path d="M0 174H960" stroke="#a7b6bf" stroke-width="1.6" stroke-dasharray="6 6"/>
+ <g font-size="13" font-weight="800" fill="#3d628e"><text x="22" y="20">PayPal · Another company’s app</text></g>
+ <g font-size="13" font-weight="800" fill="#645b44"><text x="937" y="195" text-anchor="end">Store · Your shopping app</text></g>
+ <rect x="49" y="221" width="194" height="128" rx="16" fill="${color('frontend')}"/>
+ ${halo('paypal',480,70,51)}${halo('api',480,275,51)}${halo('db',840,275,54)}
+ ${lines}
+ ${apiServer(435,27,true)}${storeScreen()}${apiServer(435,236,false)}
+ <g transform="translate(784 231)"><path d="M0 20V96C0 118 112 118 112 96V20" fill="#d6b84a" stroke="#987c22" stroke-width="1.5"/><ellipse cx="56" cy="20" rx="56" ry="20" fill="#fff0a1" stroke="#987c22" stroke-width="1.5"/><path d="M0 45C0 65 112 65 112 45 M0 70C0 90 112 90 112 70" fill="none" stroke="#987c22" stroke-width="2"/></g>
+ <g font-size="17" font-weight="800" fill="#252b36" text-anchor="middle"><text x="480" y="130">PayPal API</text><text x="145" y="362">Frontend</text><text x="480" y="350">Store API</text><text x="840" y="363">Database</text></g>
+ <g font-size="12" fill="#626b79" text-anchor="middle"><text x="145" y="378">Shopping website</text><text x="480" y="368">Store’s backend</text><text x="840" y="378">Prices &amp; orders</text></g>
+ </svg>`;
+}
+function render(){
+ const s=steps[current];
+ $('counter').textContent=`Step ${current+1} of ${steps.length}`;
+ $('network').innerHTML=network(s);
+ $('bubble-from').textContent=s.who;$('bubble-text').textContent=s.message;$('bubble-emoji').textContent=s.emoji;$('step-title').textContent=s.title;$('step-description').textContent=s.description;
+ const payload=payloads[current];
+ $('technical').open=false;
+ $('technical').hidden=!payload;
+ if(payload){
+  $('payload-title').textContent=payload.title;
+  $('payload-type').textContent=payload.type;
+  $('payload-note').textContent=payload.note;
+  $('payload-code').textContent=payload.code;
+ }
+ $('back').disabled=current===0;$('next').textContent=current===steps.length-1?'↺ Start over':'Next step →';
+ $('dots').replaceChildren(...steps.map((_,i)=>{let b=document.createElement('button');b.className='dot'+(i===current?' current':i<current?' done':'');b.type='button';b.setAttribute('aria-label',`Step ${i+1}`);if(i===current)b.setAttribute('aria-current','step');b.addEventListener('click',()=>{current=i;render();$('dots').children[i].focus()});return b}));
+}
+$('back').addEventListener('click',()=>{current=Math.max(0,current-1);render()});
+$('next').addEventListener('click',()=>{current=(current+1)%steps.length;render()});
+render();
 </script></body></html>

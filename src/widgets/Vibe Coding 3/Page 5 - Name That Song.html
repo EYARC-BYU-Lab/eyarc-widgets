@@ -1,66 +1,147 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EYARC | Name That Song! API Flow</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EYARC · Name That Song! API Flow</title>
 <style>
-:root{--navy:#173455;--blue:#4188d1;--green:#229a78;--muted:#6d8094;--stroke:#deebf2}*{box-sizing:border-box}body{margin:0;padding:24px 12px;background:#f3f8fc;color:var(--navy);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}.widget{max-width:950px;margin:auto;background:#fff;border:1px solid #dbe5ec;border-radius:24px;overflow:hidden;box-shadow:0 18px 50px #1c4a6b10}.header{padding:21px 28px 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.eyebrow{font-size:10px;letter-spacing:.13em;font-weight:850;color:var(--blue);text-transform:uppercase}h2{font-size:23px;letter-spacing:-.03em;margin:3px 0 2px}.header p{font-size:12px;color:var(--muted);margin:0}.counter{background:#eef5fb;color:#698099;font-size:11px;font-weight:800;padding:7px 12px;border-radius:30px;white-space:nowrap}.scene{margin:4px 26px 0;position:relative;height:328px;border-radius:19px;background:linear-gradient(to bottom,#f1fbf5 0 46%,#f8fbfe 46% 100%);border:1px solid #e2ebf2;overflow:hidden}.zone-label{position:absolute;z-index:2;font-size:10px;letter-spacing:.09em;text-transform:uppercase;font-weight:850;color:#3d8663}.zone-label.external{top:12px;right:18px}.zone-label.local{bottom:11px;left:18px;color:#66849f}.boundary{position:absolute;top:46%;left:0;right:0;border-top:2px dashed #a8c4d6;z-index:1}.boundary span{position:absolute;right:12px;top:-12px;padding:1px 7px;background:#f7fbfa;border-radius:8px;font-size:9px;font-weight:750;color:#8296a9}.paths{position:absolute;z-index:4;inset:0;width:100%;height:100%;pointer-events:none}.path{opacity:.18;transition:opacity .2s,stroke-width .2s;stroke-dasharray:9 7}.path.on{opacity:1;stroke-width:5;stroke-dasharray:none;filter:drop-shadow(0 1px 1px #ffffff)}.node{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;flex-direction:column;background:white;border:1.5px solid #dbe6ef;border-radius:15px;box-shadow:0 3px 0 #e9f1f8;padding:8px 6px;transform:translateX(-50%);transition:border-color .2s,background .2s,box-shadow .2s}.node.active{background:#f0f8ff;border-color:#8cbfea;box-shadow:0 4px 0 #e1effc}.node strong{font-size:13px;margin-top:1px}.node small{font-size:10px;color:#6b8092;white-space:nowrap}.node .drawing{width:89px;height:54px}.node.spotify{top:26px;left:69%;width:168px;height:113px;background:#fafffb;border-color:#b8dfc6}.node.spotify.active{background:#effbf3;border-color:#62c990;box-shadow:0 4px 0 #d7f4e4}.node.frontend{top:199px;left:16%;width:162px;height:111px}.node.api{top:199px;left:50%;width:162px;height:111px}.node.db{top:199px;left:84%;width:162px;height:111px}.node.idle{opacity:.66}.message{position:absolute;z-index:6;top:25px;left:13%;width:280px;min-height:106px;background:#fff;border:2px solid #a9cfee;border-radius:18px;padding:12px 15px 14px;box-shadow:0 6px 0 #e6f2fd,0 9px 19px #1c4a6b0e;transition:border-color .2s,box-shadow .2s}.message:after{content:"";position:absolute;bottom:-12px;left:28%;width:18px;height:18px;background:#fff;border-right:2px solid #a9cfee;border-bottom:2px solid #a9cfee;transform:rotate(45deg)}.message.response{border-color:#8dd5b5;box-shadow:0 6px 0 #e3f6ec,0 9px 19px #1c4a6b0e}.message.response:after{border-color:#8dd5b5}.meta{display:flex;gap:8px;align-items:center;margin-bottom:8px}.number{display:grid;place-items:center;width:25px;height:25px;flex-shrink:0;border-radius:50%;background:#dfeeff;color:#236aab;font-size:12px;font-weight:900}.response .number{background:#daf5e7;color:#188565}.speaker{font-size:10px;letter-spacing:.055em;text-transform:uppercase;font-weight:900;color:#6385a5}.response .speaker{color:#188565}.quote{font-size:14px;line-height:1.45;font-weight:720;color:#244665;padding-right:12px}.response .quote{color:#1c6752}.emoji{position:absolute;top:10px;right:12px;font-size:18px}.legend{display:flex;justify-content:center;gap:24px;margin:13px 0 0;color:#6b8195;font-size:11px}.legend span{display:flex;align-items:center;gap:7px}.swatch{width:19px;height:3px;border-radius:3px;background:var(--blue)}.swatch.green{background:var(--green)}.nav{padding:17px 27px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}.dots{display:flex;gap:7px}.dot{border:0;border-radius:20px;width:19px;height:8px;background:#dfe8f1;cursor:pointer}.dot.current{width:32px;background:#367dc1}.buttons{display:flex;gap:9px}.btn{font:750 12px system-ui;border:1px solid #d2e0eb;border-radius:11px;background:white;padding:10px 17px;color:#36546d;cursor:pointer}.btn.primary{background:#183858;border-color:#183858;color:#fff}.btn:disabled{opacity:.35;cursor:default}.btn:focus-visible,.dot:focus-visible{outline:3px solid #75ade8;outline-offset:3px}@media(max-width:630px){body{padding:8px}.header{padding:16px 14px 8px}h2{font-size:19px}.header p{font-size:11px}.counter{font-size:10px}.scene{margin:4px 9px 0;height:292px}.zone-label{font-size:8px}.zone-label.external{right:8px;top:5px}.zone-label.local{bottom:5px;left:8px}.node{padding:5px 2px;border-radius:11px}.node .drawing{width:65px;height:45px}.node strong{font-size:11px}.node small{font-size:8px}.node.spotify{top:26px;width:121px;height:99px;left:73%}.node.frontend,.node.api,.node.db{top:198px;width:30%;height:81px}.node.frontend{left:16%}.node.api{left:50%}.node.db{left:84%}.message{top:22px;left:2.5%;width:53%;min-height:106px;padding:9px 10px}.quote{font-size:11px;padding-right:0}.speaker{font-size:8px}.number{width:21px;height:21px;font-size:10px}.emoji{font-size:13px;right:7px;top:7px}.boundary{top:50%}.legend{font-size:10px;gap:14px}.nav{padding:16px 12px 18px}.btn{padding:9px 10px;font-size:11px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
-<section class="widget" aria-label="Name That Song API walkthrough"><header class="header"><div><div class="eyebrow">A little API adventure ✨</div><h2>Name that song! 🎵</h2><p>Your game talks directly to Spotify. Chad is not invited to this conversation.</p></div><div class="counter" id="counter">Step 1 of 4</div></header>
-<div class="scene">
-  <div class="zone-label external">🌍 Another company's app · Spotify</div><div class="zone-label local">🏠 Your app · Name That Song!</div><div class="boundary"><span>Different apps</span></div>
-  <svg class="paths" id="paths" viewBox="0 0 900 328" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="requestHead" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 3 L0 6" fill="none" stroke="#4188d1" stroke-width="1.8"/></marker><marker id="responseHead" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 3 L0 6" fill="none" stroke="#229a78" stroke-width="1.8"/></marker></defs><path id="requestLine" class="path on" d="M225 225 L528 112" stroke="#4188d1" stroke-width="3.4" fill="none" stroke-linecap="round" marker-end="url(#requestHead)"/><path id="responseLine" class="path" d="M528 128 L225 241" stroke="#229a78" stroke-width="3.4" fill="none" stroke-linecap="round" marker-end="url(#responseHead)"/></svg>
-  <div class="message" id="message" role="status" aria-live="polite"><div class="meta"><span class="number" id="number">1</span><span class="speaker" id="speaker"></span></div><div class="quote" id="quote"></div><span class="emoji" id="emoji">📨</span></div>
-  <div class="node spotify active" id="spotify"><svg class="drawing" viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="39" r="29" fill="#1db954"/><path d="M42 30q20 -5 37 3M44 40q18 -4 33 3M47 50q15 -3 28 3" stroke="#0a5830" stroke-width="4" stroke-linecap="round" fill="none"/></svg><strong>Spotify API</strong><small>Music &amp; playback</small></div>
-  <div class="node frontend active" id="frontend"><svg class="drawing" viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="5" width="100" height="64" rx="9" fill="#d3eafa" stroke="#3b82ba" stroke-width="3"/><rect x="18" y="15" width="84" height="45" rx="4" fill="white"/><text x="60" y="29" font-size="7.5" text-anchor="middle" fill="#2871a8" font-weight="900">NAME THAT SONG!</text><circle cx="60" cy="45" r="11" fill="#d8f6e6"/><path d="M57 39v12l10-6z" fill="#26956e"/></svg><strong>Frontend</strong><small>Your trivia game</small></div>
-  <div class="node api idle" id="api"><svg class="drawing" viewBox="0 0 120 80" aria-hidden="true"><rect x="25" y="11" width="70" height="23" rx="7" fill="#d9e9f8" stroke="#5c91c3" stroke-width="2.5"/><rect x="25" y="40" width="70" height="23" rx="7" fill="#d9e9f8" stroke="#5c91c3" stroke-width="2.5"/><circle cx="82" cy="22" r="4" fill="#7bcbb6"/><circle cx="82" cy="51" r="4" fill="#7bcbb6"/></svg><strong>API</strong><small>Your backend</small></div>
-  <div class="node db idle" id="db"><svg class="drawing" viewBox="0 0 120 80" aria-hidden="true"><path d="M30 18v40c0 12 60 12 60 0V18" fill="#d9edfa" stroke="#5c91c3" stroke-width="3"/><ellipse cx="60" cy="18" rx="30" ry="10" fill="#b8dcf4" stroke="#5c91c3" stroke-width="3"/><path d="M30 39c0 12 60 12 60 0" stroke="#5c91c3" stroke-width="2" fill="none"/></svg><strong>Database</strong><small>Your app's data</small></div>
-</div>
-<div class="legend"><span><i class="swatch"></i>Frontend → Spotify</span><span><i class="swatch green"></i>Spotify → Frontend</span></div>
-<footer class="nav"><div class="dots" id="dots" aria-label="Choose a step"></div><div class="buttons"><button id="back" class="btn" type="button">← Back</button><button id="next" class="btn primary" type="button">Next step →</button></div></footer>
-</section>
+:root{--bg:#f4f2ec;--paper:#fffdf9;--ink:#20222a;--muted:#616878;--line:#e5e3dc;--line-strong:#d6d1c5;--yellow:#ffe600;--green:#5fd6a2;--green-deep:#21936a;--shadow:0 24px 60px rgba(27,34,49,.08)}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:radial-gradient(circle at top left,#fff8ca 0,transparent 22%),linear-gradient(180deg,#f6f4ef 0%,#f1efe8 100%)}
+main{max-width:1144px;margin:auto;padding:16px 22px 20px}
+button{font:inherit;cursor:pointer}button:disabled{cursor:default;opacity:.45}button:focus-visible{outline:3px solid #80aff1;outline-offset:3px}
+.scene{background:rgba(255,255,255,.76);border:1px solid #ebe7dc;border-radius:28px;padding:20px 24px;box-shadow:var(--shadow)}
+.lesson-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:5px}
+h1{font-size:clamp(22px,3.2vw,32px);line-height:1.1;letter-spacing:-.9px;margin:8px 0 4px}
+.subtitle{color:var(--muted);margin:0;font-size:14px}
+.counter{flex:none;border-radius:999px;border:1px solid var(--line);background:#fff;padding:7px 12px;color:#616878;font-weight:750;font-size:12px}
+.network-scroll{margin:12px 0 0;overflow:auto;border:1px solid #e7e3d9;border-radius:16px;background:#fffdf9}
+.network{display:block;width:100%;height:auto;max-height:355px;min-width:640px}
+.legend{display:flex;justify-content:center;gap:18px;color:#616878;font-size:11px;margin:1px 0 13px}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:18px;height:3px;border-radius:9px;background:#b98a00}.legend i.return{background:#258565}
+.flow-action{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:16px;align-items:center;border-block:1px solid var(--line);padding:13px 0;margin-bottom:14px}
+.coach{position:relative;background:#ffe600;color:#24232b;border:2px solid #24232b;border-radius:12px;padding:11px 15px;box-shadow:4px 4px 0 #24232b;min-height:79px;}
+.speaker{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;margin-bottom:4px}
+.speaker .emoji{font-size:17px;margin-left:auto;line-height:1}
+.quote{font-size:17px;line-height:1.3;font-weight:850;letter-spacing:-.2px}
+.explain{padding:0 4px 0 3px}.explain strong{display:block;font-size:16px;line-height:1.25;letter-spacing:-.2px;margin-bottom:4px}.explain p{font-size:13px;color:#596170;margin:0;line-height:1.45}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:0}
+.dots{display:flex;align-items:center;gap:6px}.dot{border:0;padding:0;width:21px;height:7px;border-radius:9px;background:#dedfdc}.dot.done{background:#bcdccf}.dot.current{background:#d1b500;width:29px;box-shadow:0 0 0 2px #fff7ca}
+.buttons{display:flex;gap:8px}.secondary,.primary{border:1px solid var(--line-strong);background:#fff;color:#313641;border-radius:12px;padding:9px 14px;font-size:13px;font-weight:750;white-space:nowrap}
+.primary{background:var(--yellow);border-color:#e5ce00;color:#24232b;box-shadow:0 6px 14px #ffe60030}.primary:hover{background:#f7df00}.secondary:hover:not(:disabled){background:#f7f5ef}
+.footnote{margin:12px 8px 0;font-size:11px;text-align:center;color:#737987}
+@media(max-width:760px){main{padding:12px}.scene{padding:15px;border-radius:22px}.flow-action{grid-template-columns:1fr;gap:12px}.coach{min-height:0}.network{max-height:none}.network-scroll{margin-top:10px}}
+@media(max-width:490px){.lesson-top{gap:8px}.counter{font-size:10px;padding:6px 8px}.nav{flex-wrap:wrap}.buttons{margin-left:auto}.legend{gap:10px}}
+
+.technical{margin:0 0 4px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.technical[hidden]{display:none}
+.technical summary{padding:11px 14px;font-weight:700;font-size:13px;color:#48505d;cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px}
+.technical summary::-webkit-details-marker{display:none}
+.technical summary::before{content:"▸";font-size:13px;color:#687180}
+.technical[open] summary::before{content:"▾"}
+.technical summary:hover{background:#faf9f5}
+.technical summary:focus-visible{outline:3px solid #80aff1;outline-offset:-3px}
+.payload-type{margin-left:auto;color:#7a8291;font:700 10px ui-monospace,SFMono-Regular,Consolas,monospace;border:1px solid #e5e3dc;border-radius:5px;padding:3px 6px}
+.payload-body{padding:0 12px 12px}.payload-note{color:var(--muted);font-size:12px;margin:0 2px 8px}
+.payload-code{margin:0;border-radius:9px;background:#232734;color:#edf0f6;padding:13px 15px;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+
+</style>
+</head>
+<body><main>
+<section class="scene" aria-label="Name That Song! · simulated API walkthrough">
+<header class="lesson-top"><div><h1>Name that song! 🎵</h1><p class="subtitle">Your game talks to Spotify through its own API. Chad is not invited to this conversation.</p></div><div class="counter" id="counter">Step 1 of 6</div></header>
+<div class="network-scroll" id="network"></div>
+<div class="legend"><span><i></i>Request goes out</span><span><i class="return"></i>Response comes back</span></div>
+<div class="flow-action" aria-live="polite"><div class="coach"><div class="speaker"><span id="bubble-from"></span><span id="bubble-emoji" class="emoji"></span></div><div class="quote" id="bubble-text"></div></div><div class="explain"><strong id="step-title"></strong><p id="step-description"></p></div></div>
+<details class="technical" id="technical" hidden><summary><span id="payload-title"></span><span class="payload-type" id="payload-type"></span></summary><div class="payload-body"><p class="payload-note" id="payload-note"></p><pre class="payload-code"><code id="payload-code"></code></pre></div></details>
+<footer class="nav"><div class="dots" id="dots" aria-label="Choose a step"></div><div class="buttons"><button id="back" class="secondary" type="button">← Back</button><button id="next" class="primary" type="button">Next step →</button></div></footer>
+</section><p class="footnote">Illustrative simulation only: no live Spotify connection or audio. Spotify’s developer policy prohibits games and trivia quizzes; this example demonstrates API architecture, not an implementation.</p>
+</main>
 <script>
-// Each step represents one moment in the story. Steps 2–3 show the direct API exchange.
 const steps=[
- {speaker:'You',quote:'“Tonight, we dethrone Chad. Hit play!”',emoji:'🎲',direction:'intro'},
- {speaker:'Your game → Spotify API',quote:'“Spotify, load a mystery song for round one! And whatever you do, don’t let Chad peek.”',emoji:'📨',direction:'request'},
- {speaker:'Spotify API → Your game',quote:'“♪ Music coming right up! Chad’s losing streak starts now.”',emoji:'🎧',direction:'response'},
- {speaker:'You',quote:'“NAILED IT. Chad, your reign is over.”',emoji:'🏆',direction:'outro'}
+{title:'Start round one',description:'You open the game and press play. The frontend needs a track for this round.',who:'You',message:'“Tonight, we dethrone Chad. Hit play!”',emoji:'🎲',from:'frontend',to:'frontend',direction:'send'},
+{title:'Your frontend asks its own API',description:'The game sends a request to its backend. Spotify credentials stay on the server, not in the browser.',who:'Frontend → Game API',message:'“Round one, please! Keep the answer away from Chad.”',emoji:'📨',from:'frontend',to:'api',edge:'fa',direction:'send'},
+{title:'Your API requests a track',description:'The backend makes an authenticated request to the external music API for track information.',who:'Game API → Spotify API',message:'“Spotify, load a mystery song for round one! And whatever you do, don’t let Chad peek.”',emoji:'🎵',from:'api',to:'spotify',edge:'as',direction:'send'},
+{title:'Spotify returns track data',description:'The external API responds with track information in JSON. The game’s backend receives it first.',who:'Spotify API → Game API',message:'“♪ Music coming right up! Chad’s losing streak starts now.”',emoji:'🎧',from:'spotify',to:'api',edge:'sa',direction:'receive'},
+{title:'Your API responds to the frontend',description:'The backend sends only the data needed to start the simulated round, without sending the answer or the Spotify credentials.',who:'Game API → Frontend',message:'“Your mystery round is ready. The answer is staying with me until you guess.”',emoji:'🔒',from:'api',to:'frontend',edge:'af',direction:'receive'},
+{title:'You name the song!',description:'The game shows a correct answer in this simulation. Chad’s reign is officially over.',who:'You',message:'“NAILED IT. Chad, your reign is over.”',emoji:'🏆',from:'frontend',to:'frontend',direction:'receive'}
 ];
 let current=0;const $=id=>document.getElementById(id);
-function positionArrows(){
- const scene=document.querySelector('.scene').getBoundingClientRect();
- const front=$('frontend').getBoundingClientRect();
- const spot=$('spotify').getBoundingClientRect();
- const x1=front.right-scene.left+7, y1=front.top-scene.top+24;
- const x2=spot.left-scene.left-10, y2=spot.bottom-scene.top-25;
- const svg=$('paths');
- svg.setAttribute('viewBox',`0 0 ${scene.width} ${scene.height}`);
- // Two deliberately separated diagonal paths; arrow tips stop before the Spotify/frontend cards.
- $('requestLine').setAttribute('d',`M${x1} ${y1} L${x2} ${y2}`);
- $('responseLine').setAttribute('d',`M${x2} ${y2+17} L${x1} ${y1+17}`);
+const payloads={
+ fa:{type:'JSON',title:'View JSON request',note:'The frontend asks its own API to start round one.',code:'{\n  "round": 1\n}'},
+ as:{type:'JSON',title:'View request details',note:'Simplified JSON representation of the server’s GET request. GET is the HTTP method; the request usually does not contain a JSON body. The track ID and access token are placeholders.',code:'{\n  "method": "GET",\n  "url": "https://api.spotify.com/v1/tracks/<track_id>",\n  "headers": {\n    "Authorization": "Bearer <server_access_token>"\n  }\n}'},
+ sa:{type:'JSON',title:'View JSON response',note:'Illustrative subset of track information returned to the backend. Audio is not embedded in this response.',code:'{\n  "id": "example_track_id",\n  "name": "Mr. Brightside",\n  "artists": [\n    { "name": "The Killers" }\n  ]\n}'},
+ af:{type:'JSON',title:'View JSON response',note:'Illustrative game response: only the round status and a simulated clip reference are returned. The answer and external credentials stay on the backend.',code:'{\n  "round": 1,\n  "status": "ready",\n  "clipId": "demo_clip_01"\n}'}
+};
+const edges=[
+ {id:'fa',x1:240,y1:241,x2:637,y2:241,label:'Request a round',lx:438,ly:217,anchor:'middle'},
+ {id:'as',x1:674,y1:211,x2:674,y2:128,label:'Request track',lx:644,ly:168,anchor:'end'},
+ {id:'sa',x1:730,y1:128,x2:730,y2:211,label:'Return track data',lx:760,ly:168,anchor:'start',response:true},
+ {id:'af',x1:637,y1:293,x2:240,y2:293,label:'Return round data',lx:438,ly:269,anchor:'middle',response:true}
+];
+function dataPacket(e){
+ const type=payloads[e.id].type,dx=e.x2-e.x1,dy=e.y2-e.y1,length=Math.hypot(dx,dy);
+ const centerX=(e.x1+e.x2)/2,centerY=(e.y1+e.y2)/2;
+ const pad=dy?20:32;
+ const fromX=e.x1+dx/length*pad,fromY=e.y1+dy/length*pad,toX=e.x2-dx/length*pad,toY=e.y2-dy/length*pad;
+ const animate=typeof matchMedia!=='function'||!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const fill=e.response?'#dff5e9':'#fff3b0',stroke=e.response?'#258565':'#a16b00',ink=e.response?'#185c48':'#705000';
+ const art=type==='JSON'
+  ? '<text x="0" y="4" text-anchor="middle" font-size="19" font-weight="850" font-family="ui-monospace,monospace" fill="'+ink+'">{ }</text>'
+  : '<path d="M-10 -5h20M5 -10l5 5-5 5M-10 6h14" stroke="'+ink+'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+ return `<g transform="translate(${centerX} ${centerY})" class="data-packet" aria-label="${type} data packet"><rect x="-26" y="-18" width="52" height="37" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/><g transform="translate(0 -3) scale(.85)">${art}</g><text x="0" y="15" text-anchor="middle" font-size="9" font-weight="850" letter-spacing=".5" fill="${ink}">${type}</text>${animate?`<animateTransform attributeName="transform" type="translate" from="${fromX} ${fromY}" to="${toX} ${toY}" dur="2.6s" repeatCount="indefinite"/>`:''}</g>`;
+}
+function gameScreen(){
+ const loading=current>0&&current<4,ready=current===4,correct=current===5;
+ const motion=typeof matchMedia!=='function'||!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const state=correct?'Correct answer: Mr. Brightside':ready?'Mystery round ready':loading?'Loading mystery track':'Round one: ready to start';
+ const content=correct
+  ? '<circle cx="89" cy="57" r="13" fill="#275443"/><path d="M83 57l4 4 8-9" fill="none" stroke="#a4f0cb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="89" y="79" font-size="11" font-weight="800" fill="#a4f0cb" text-anchor="middle">Mr. Brightside</text><text x="89" y="91" font-size="9" fill="#d6dae5" text-anchor="middle">The Killers · Correct!</text>'
+  : loading
+  ? `<g transform="translate(89 60)"><circle r="11" fill="none" stroke="#5a6374" stroke-width="3"/><path d="M0 -11 A11 11 0 0 1 11 0" stroke="#ffe600" stroke-width="3" stroke-linecap="round" fill="none">${motion?'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur=".9s" repeatCount="indefinite"/>':''}</path></g><text x="89" y="86" font-size="10.5" fill="#d6dae5" text-anchor="middle" font-weight="700">Loading track…</text>`
+  : `<circle cx="89" cy="59" r="14" fill="#ffe600"/><path d="M85 51v16l13-8z" fill="#242936"/><text x="89" y="85" font-size="10.5" font-weight="750" fill="${ready?'#a4f0cb':'#d6dae5'}" text-anchor="middle">${ready?'Mystery track ready':'Ready for round one'}</text>`;
+ return `<g transform="translate(57 211)" aria-label="${state}"><title>${state}</title><rect x="0" y="0" width="178" height="108" rx="11" fill="#242936"/><rect x="6" y="6" width="166" height="96" rx="6" fill="#1b202b"/><rect x="6" y="6" width="166" height="28" rx="6" fill="#343c50"/><path d="M6 29H172V34H6Z" fill="#343c50"/><circle cx="20" cy="19" r="7" fill="#ffe600"/><text x="20" y="22.5" text-anchor="middle" font-size="10" font-weight="800" fill="#252936">♫</text><text x="32" y="21.5" font-size="10" font-weight="850" fill="#fff">NAME THAT SONG!</text><text x="161" y="21.5" font-size="8" text-anchor="end" fill="#d6dae5">1</text>${content}<path d="M89 108v10M67 118h44" stroke="#242936" stroke-width="5" stroke-linecap="round"/></g>`;
+}
+function apiServer(x,y,spotify){
+ return `<g transform="translate(${x} ${y})"><rect x="13" y="2" width="64" height="76" rx="9" fill="#293343"/>${[0,1,2].map(i=>`<rect x="21" y="${11+i*21}" width="48" height="16" rx="4" fill="#53647a"/><circle cx="29" cy="${19+i*21}" r="3" fill="#9be5bd"/><path d="M39 ${19+i*21}h21" stroke="#b5c6db" stroke-width="2"/>`).join('')}${spotify?'<circle cx="77" cy="9" r="15" fill="#1db954" stroke="#f6fcf8" stroke-width="2"/><path d="M68 6q9 -3 18 2M69 10q8 -2 15 2M70 14q7 -1 12 2" stroke="#153525" stroke-width="1.8" stroke-linecap="round" fill="none"/>':''}</g>`;
+}
+function network(s){
+ const lines=edges.map((e,i)=>{
+  const active=s.edge===e.id,done=current>i+1;
+  const color=active?(e.response?'#258565':'#a16b00'):done?(e.response?'#258565':'#c5a94e'):'#a7adb7';
+  const mark='arrow-'+i;
+  return `<g><defs><marker id="${mark}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="${color}"/></marker></defs><path d="M${e.x1} ${e.y1} L${e.x2} ${e.y2}" stroke="${color}" stroke-width="${active?3.5:2}" fill="none" marker-end="url(#${mark})"/><text x="${e.lx}" y="${e.ly}" text-anchor="${e.anchor}" fill="${color}" font-size="14" font-weight="650">${e.label}</text>${active?dataPacket(e):''}</g>`;
+ }).join('');
+ const highlighting=k=>s.from===k||s.to===k;
+ const halo=(k,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${highlighting(k)?(s.direction==='receive'?'#dff5e9':'#fff0a5'):'#e8edf4'}"/>`;
+ return `<svg class="network" viewBox="0 0 960 355" role="img" aria-label="Two applications separated by a dotted boundary. The game frontend exchanges data with its own API, and that API exchanges data with Spotify. Current step ${current+1}.">
+ <rect width="960" height="172" fill="#f1faf5"/><rect y="172" width="960" height="183" fill="#fffdf9"/>
+ <path d="M0 172H960" stroke="#a7b6af" stroke-width="1.6" stroke-dasharray="6 6"/>
+ <g font-size="13" font-weight="800" fill="#426653"><text x="22" y="23">Spotify · Another company’s app</text></g>
+ <g font-size="13" font-weight="800" fill="#645b44"><text x="22" y="194">Name That Song! · Your app</text></g>
+ <rect x="49" y="204" width="194" height="127" rx="16" fill="${highlighting('frontend')?(s.direction==='receive'?'#dff5e9':'#fff0a5'):'#e8edf4'}"/>${halo('spotify',702,66,51)}${halo('api',702,267,51)}${lines}
+ ${gameScreen()}${apiServer(657,228,false)}${apiServer(657,24,true)}
+ <g font-size="18" font-weight="800" fill="#252b36" text-anchor="middle"><text x="146" y="346">Frontend</text><text x="702" y="330">Game API</text><text x="702" y="120">Spotify API</text></g>
+ <g font-size="12" fill="#626b79" text-anchor="middle"><text x="702" y="345">Your backend</text></g>
+ </svg>`;
 }
 function render(){
  const s=steps[current];
  $('counter').textContent=`Step ${current+1} of ${steps.length}`;
- $('number').textContent=current+1;
- $('speaker').textContent=s.speaker;
- $('quote').textContent=s.quote;
- $('emoji').textContent=s.emoji;
- $('message').classList.toggle('response',s.direction==='response'||s.direction==='outro');
- const req=s.direction==='request',res=s.direction==='response';
- $('requestLine').classList.toggle('on',req);
- $('responseLine').classList.toggle('on',res);
- $('frontend').classList.toggle('active',true);
- $('spotify').classList.toggle('active',req||res);
- $('api').classList.add('idle'); $('db').classList.add('idle');
- $('back').disabled=current===0;
- $('next').textContent=current===steps.length-1?'↺ Start over':'Next step →';
- $('dots').replaceChildren(...steps.map((_,i)=>{
-  const b=document.createElement('button');b.type='button';b.className='dot'+(i===current?' current':'');
-  b.setAttribute('aria-label',`Step ${i+1}`);
-  if(i===current)b.setAttribute('aria-current','step');
-  b.addEventListener('click',()=>{current=i;render()});return b;
- }));
- positionArrows();
+ $('network').innerHTML=network(s);
+ $('bubble-from').textContent=s.who;$('bubble-text').textContent=s.message;$('bubble-emoji').textContent=s.emoji;$('step-title').textContent=s.title;$('step-description').textContent=s.description;
+ const payload=payloads[s.edge];
+ $('technical').open=false;
+ $('technical').hidden=!payload;
+ if(payload){
+  $('payload-title').textContent=payload.title;
+  $('payload-type').textContent=payload.type;
+  $('payload-note').textContent=payload.note;
+  $('payload-code').textContent=payload.code;
+ }
+ $('back').disabled=current===0;$('next').textContent=current===steps.length-1?'↺ Start over':'Next step →';
+ $('dots').replaceChildren(...steps.map((_,i)=>{let b=document.createElement('button');b.className='dot'+(i===current?' current':i<current?' done':'');b.type='button';b.setAttribute('aria-label',`Step ${i+1}`);if(i===current)b.setAttribute('aria-current','step');b.addEventListener('click',()=>{current=i;render();$('dots').children[i].focus()});return b}));
 }
-window.addEventListener('resize',positionArrows);
-$('back').addEventListener('click',()=>{current=Math.max(0,current-1);render()});$('next').addEventListener('click',()=>{current=(current+1)%steps.length;render()});render();
+$('back').addEventListener('click',()=>{current=Math.max(0,current-1);render()});
+$('next').addEventListener('click',()=>{current=(current+1)%steps.length;render()});
+render();
 </script></body></html>

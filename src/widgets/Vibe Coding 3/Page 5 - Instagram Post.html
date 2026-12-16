@@ -1,43 +1,196 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EYARC • Instagram Post API Adventure</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EYARC · Instagram Post API</title>
 <style>
-:root{--navy:#173455;--blue:#4188d1;--green:#229a78;--muted:#677b90;--cream:#fffdf9;--stroke:#dce7ef}*{box-sizing:border-box}body{margin:0;background:#f3f8fc;color:var(--navy);font:14px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;padding:28px 14px}.widget{max-width:970px;margin:auto;border:1px solid #dbe5ec;background:white;border-radius:24px;overflow:hidden;box-shadow:0 18px 50px #1c4a6b10}.header{padding:26px 30px 6px;display:flex;align-items:flex-start;justify-content:space-between;gap:15px}.eyebrow{font-size:11px;letter-spacing:.13em;font-weight:800;color:var(--blue);text-transform:uppercase}.header h2{font-size:23px;letter-spacing:-.035em;margin:4px 0}.header p{margin:0;color:var(--muted);font-size:13px}.counter{font-weight:750;color:#67809a;background:#eff5fa;border-radius:30px;padding:8px 12px;font-size:12px;white-space:nowrap}.stage{padding:12px 30px 0}.scene{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(50px,.53fr) minmax(0,1fr) minmax(50px,.53fr) minmax(0,1fr);align-items:end;gap:8px;padding-top:125px}.node{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid #e2ebf2;border-radius:17px;background:#fafcfe;min-height:190px;padding:15px 6px 12px;transition:all .25s}.node.active{transform:translateY(-4px);border-color:#9cccf5;background:#f0f8ff;box-shadow:0 7px 0 #e8f3fd}.node.db.active{background:#effbf5;border-color:#a1d9c1;box-shadow:0 7px 0 #e8f8ef}.node strong{font-size:15px;margin-top:9px}.node small{color:var(--muted);font-size:11px;text-align:center}.drawing{width:100%;max-width:122px;height:93px}.face{transition:opacity .2s}.sparkle{position:absolute;font-size:20px;right:8px;top:4px;opacity:0;transition:opacity .2s}.node.active .sparkle{opacity:1}.lane{position:relative;height:175px;align-self:end;display:flex;flex-direction:column;justify-content:center;gap:28px}.arrow{height:19px;position:relative;color:#d5e0e9;transition:color .2s}.arrow:before{content:"";position:absolute;left:0;right:10px;top:8px;height:3px;background:currentColor;border-radius:10px}.arrow:after{content:"";position:absolute;right:7px;top:3px;width:11px;height:11px;border-top:3px solid currentColor;border-right:3px solid currentColor;transform:rotate(45deg)}.arrow.reverse{transform:scaleX(-1)}.arrow.active{color:var(--blue)}.arrow.active.reverse{color:var(--green)}.arrow.active:before{height:4px;box-shadow:0 0 0 3px #4188d120}.arrow.active.reverse:before{box-shadow:0 0 0 3px #229a7820}.bubble{position:absolute;z-index:4;left:50%;top:4px;transform:translateX(-50%) translateY(5px);width:clamp(160px,31%,275px);min-height:94px;background:#fff;border:2px solid #aacff0;border-radius:18px;padding:13px 16px 12px;box-shadow:0 7px 0 #eaf4fe,0 9px 20px #1c4a6b0d;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.bubble.show{opacity:1;transform:translateX(-50%) translateY(0)}.bubble:after{content:"";position:absolute;bottom:-12px;left:calc(50% - 9px);width:17px;height:17px;background:#fff;border-right:2px solid #aacff0;border-bottom:2px solid #aacff0;transform:rotate(45deg)}.bubble.response{border-color:#93d8bd;box-shadow:0 7px 0 #e3f6ec,0 9px 20px #1c4a6b0d}.bubble.response:after{border-color:#93d8bd}.bubble .step-number{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#dfeeff;color:#236aab;font-size:12px;font-weight:900;margin-right:7px;vertical-align:middle}.bubble.response .step-number{background:#daf5e7;color:#188565}.bubble .from{display:inline-block;vertical-align:middle;font-size:10px;color:#6385a5;letter-spacing:.07em;text-transform:uppercase;font-weight:850;margin-bottom:5px}.bubble.response .from{color:#188565}.bubble .quote{font-size:14px;line-height:1.38;font-weight:720;color:#244665}.bubble.response .quote{color:#1c6752}.bubble .emoji{position:absolute;right:12px;top:9px;font-size:18px}.bubble.at-frontend{left:15.8%}.bubble.at-fa{left:34.1%}.bubble.at-api{left:50%}.bubble.at-ad{left:65.9%}.bubble.at-db{left:84.2%}.legend{display:flex;gap:18px;justify-content:center;margin:25px 0 4px;font-size:11px;color:#698196}.legend span{display:flex;align-items:center;gap:7px}.swatch{width:20px;height:3px;border-radius:4px;background:var(--blue)}.swatch.green{background:var(--green)}.detail{border:1px solid #e6edf4;background:#f8fbfd;border-radius:15px;display:flex;align-items:start;gap:13px;margin:16px 30px 0;padding:17px 20px;min-height:105px}.badge{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:#e3f0ff;color:#2272b6;font-weight:850}.detail.response .badge{background:#dff5e9;color:#19805f}.detail h3{margin:0 0 3px;font-size:16px}.detail p{margin:0;font-size:13px;color:#526b80;line-height:1.6}.nav{padding:24px 30px 25px;display:flex;align-items:center;justify-content:space-between;gap:12px}.dots{display:flex;gap:7px}.dot{border:0;cursor:pointer;border-radius:20px;width:18px;height:8px;background:#dfe8f1;transition:all .2s}.dot.current{width:31px;background:#367dc1}.dot.done:not(.current){background:#a9cae4}.buttons{display:flex;gap:9px}.btn{font:750 12px system-ui;border:1px solid #d2e0eb;border-radius:11px;background:white;padding:10px 17px;color:#36546d;cursor:pointer}.btn.primary{background:#183858;border-color:#183858;color:#fff}.btn:disabled{opacity:.35;cursor:default}.btn:focus-visible,.dot:focus-visible{outline:3px solid #75ade8;outline-offset:3px}.footnote{text-align:center;max-width:920px;margin:12px auto;color:#7b90a1;font-size:11px}@media(max-width:700px){body{padding:10px}.header{padding:18px 17px 3px}.header h2{font-size:19px}.stage{padding:10px 12px 0}.scene{gap:2px;grid-template-columns:minmax(0,1fr) minmax(20px,.3fr) minmax(0,1fr) minmax(20px,.3fr) minmax(0,1fr);padding-top:135px}.node{min-height:142px;padding:8px 3px}.drawing{height:60px}.node strong{font-size:12px;margin-top:6px}.node small{font-size:9px}.lane{height:142px;gap:16px}.arrow:before{right:5px}.arrow:after{right:3px;width:8px;height:8px;top:5px}.bubble{width:min(65%,245px);padding:12px;min-height:95px}.bubble .quote{font-size:12px}.bubble.at-frontend{left:22%}.bubble.at-fa{left:35%}.bubble.at-ad{left:65%}.bubble.at-db{left:78%}.nav{padding:16px 13px 19px;flex-wrap:wrap}.btn{padding:9px 11px}.legend{margin-top:17px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+:root{--bg:#f4f2ec;--paper:#fffdf9;--ink:#20222a;--muted:#616878;--line:#e5e3dc;--line-strong:#d6d1c5;--yellow:#ffe600;--green:#5fd6a2;--green-deep:#21936a;--shadow:0 24px 60px rgba(27,34,49,.08)}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:radial-gradient(circle at top left,#fff8ca 0,transparent 22%),linear-gradient(180deg,#f6f4ef 0%,#f1efe8 100%)}
+main{max-width:1144px;margin:auto;padding:16px 22px 20px}
+button{font:inherit;cursor:pointer}button:disabled{cursor:default;opacity:.45}button:focus-visible{outline:3px solid #80aff1;outline-offset:3px}
+.scene{background:rgba(255,255,255,.76);border:1px solid #ebe7dc;border-radius:28px;padding:20px 24px;box-shadow:var(--shadow)}
+.lesson-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:5px}
+h1{font-size:clamp(22px,3.2vw,32px);line-height:1.1;letter-spacing:-.9px;margin:8px 0 4px}
+.subtitle{color:var(--muted);margin:0;font-size:14px}
+.counter{flex:none;border-radius:999px;border:1px solid var(--line);background:#fff;padding:7px 12px;color:#616878;font-weight:750;font-size:12px}
+.network-scroll{margin:12px 0 0;overflow:auto}
+.network{display:block;width:100%;height:auto;max-height:218px;min-width:590px}
+.legend{display:flex;justify-content:center;gap:18px;color:#616878;font-size:11px;margin:1px 0 13px}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:18px;height:3px;border-radius:9px;background:#b98a00}.legend i.return{background:#258565}
+.flow-action{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:16px;align-items:center;border-block:1px solid var(--line);padding:13px 0;margin-bottom:14px}
+.coach{position:relative;background:#ffe600;color:#24232b;border:2px solid #24232b;border-radius:12px;padding:11px 15px;box-shadow:4px 4px 0 #24232b;min-height:79px;}
+.speaker{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;margin-bottom:4px}
+.speaker .emoji{font-size:17px;margin-left:auto;line-height:1}
+.quote{font-size:17px;line-height:1.3;font-weight:850;letter-spacing:-.2px}
+.explain{padding:0 4px 0 3px}.explain strong{display:block;font-size:16px;line-height:1.25;letter-spacing:-.2px;margin-bottom:4px}.explain p{font-size:13px;color:#596170;margin:0;line-height:1.45}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:0}
+.dots{display:flex;align-items:center;gap:6px}.dot{border:0;padding:0;width:17px;height:7px;border-radius:9px;background:#dedfdc}.dot.done{background:#bcdccf}.dot.current{background:#d1b500;width:25px;box-shadow:0 0 0 2px #fff7ca}
+.buttons{display:flex;gap:8px}.secondary,.primary{border:1px solid var(--line-strong);background:#fff;color:#313641;border-radius:12px;padding:9px 14px;font-size:13px;font-weight:750;white-space:nowrap}
+.primary{background:var(--yellow);border-color:#e5ce00;color:#24232b;box-shadow:0 6px 14px #ffe60030}.primary:hover{background:#f7df00}.secondary:hover:not(:disabled){background:#f7f5ef}
+.footnote{margin:12px 8px 0;font-size:11px;text-align:center;color:#737987}
+@media(max-width:760px){main{padding:12px}.scene{padding:15px;border-radius:22px}.flow-action{grid-template-columns:1fr;gap:12px}.coach{min-height:0}.network{max-height:none}.network-scroll{margin-top:10px}}
+@media(max-width:490px){.lesson-top{gap:8px}.dots{gap:4px}.dot{width:13px}.dot.current{width:21px}.counter{font-size:10px;padding:6px 8px}.nav{flex-wrap:wrap}.buttons{margin-left:auto}.legend{gap:10px}}
+
+.technical{margin:0 0 4px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.technical[hidden]{display:none}
+.technical summary{padding:11px 14px;font-weight:700;font-size:13px;color:#48505d;cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px}
+.technical summary::-webkit-details-marker{display:none}
+.technical summary::before{content:"▸";font-size:13px;color:#687180}
+.technical[open] summary::before{content:"▾"}
+.technical summary:hover{background:#faf9f5}
+.technical summary:focus-visible{outline:3px solid #80aff1;outline-offset:-3px}
+.payload-type{margin-left:auto;color:#7a8291;font:700 10px ui-monospace,SFMono-Regular,Consolas,monospace;border:1px solid #e5e3dc;border-radius:5px;padding:3px 6px}
+.payload-body{padding:0 12px 12px}.payload-note{color:var(--muted);font-size:12px;margin:0 2px 8px}
+.payload-code{margin:0;border-radius:9px;background:#232734;color:#edf0f6;padding:13px 15px;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+
 </style>
 </head>
-<body>
-<section class="widget" aria-label="Interactive walkthrough of posting a photo and receiving a comment on a social media app">
-<header class="header"><div><div class="eyebrow">A little API adventure ✨</div><h2>Your midnight masterpiece 🐺</h2><p>See how your post — and Mom’s comment — travel through the app.</p></div><div class="counter" id="counter">Step 1 of 11</div></header>
-<div class="stage"><div class="scene">
-<div id="bubble" class="bubble show at-frontend" role="status" aria-live="polite"><span class="step-number" id="bubble-step">1</span><div class="from" id="bubble-from">You</div><div class="quote" id="bubble-text"></div><span class="emoji" id="bubble-emoji">💬</span></div>
-<div class="node" id="frontend"><span class="sparkle">✦</span><svg class="drawing" viewBox="0 0 120 100" aria-hidden="true"><rect x="31" y="4" width="58" height="91" rx="12" fill="#c9e5fc" stroke="#3b82ba" stroke-width="3"/><rect x="37" y="15" width="46" height="64" rx="5" fill="#fff"/><rect x="45" y="25" width="30" height="7" rx="3" fill="#d1e6f5"/><rect x="43" y="37" width="34" height="29" rx="5" fill="#f7e7ff"/><circle cx="69" cy="43" r="3" fill="#f7c77d"/><path d="M46 61l10-12 7 7 5-5 7 10" fill="none" stroke="#9d76b9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 7h16" stroke="#3b82ba" stroke-width="2.5" stroke-linecap="round"/><circle cx="60" cy="86" r="3.5" fill="#3b82ba"/></svg><strong>Frontend</strong><small>Instagram app</small></div>
-<div class="lane"><div class="arrow" id="fa" aria-label="Frontend to API"></div><div class="arrow reverse" id="af" aria-label="API to frontend"></div></div>
-<div class="node" id="api"><span class="sparkle">✦</span><svg class="drawing" viewBox="0 0 120 100" aria-hidden="true"><rect x="19" y="23" width="82" height="30" rx="10" fill="#d8eaff" stroke="#4389c7" stroke-width="3"/><rect x="19" y="59" width="82" height="30" rx="10" fill="#d8eaff" stroke="#4389c7" stroke-width="3"/><circle cx="37" cy="38" r="5" fill="#31aa80"/><circle cx="37" cy="74" r="5" fill="#31aa80"/><path d="M57 38h28M57 74h28" stroke="#a1c8e9" stroke-width="5" stroke-linecap="round"/><circle cx="36" cy="13" r="4" fill="#ffd479"/><path d="M37 17v5" stroke="#dba93b" stroke-width="3"/></svg><strong>API</strong><small>Handles the post</small></div>
-<div class="lane"><div class="arrow" id="ad" aria-label="API to database"></div><div class="arrow reverse" id="da" aria-label="Database to API"></div></div>
-<div class="node db" id="database"><span class="sparkle">✦</span><svg class="drawing" viewBox="0 0 120 100" aria-hidden="true"><path d="M24 29v43c0 24 72 24 72 0V29" fill="#c9f0df" stroke="#2b9b76" stroke-width="3"/><ellipse cx="60" cy="29" rx="36" ry="13" fill="#e5fff1" stroke="#2b9b76" stroke-width="3"/><path d="M24 49c0 17 72 17 72 0M24 68c0 17 72 17 72 0" fill="none" stroke="#2b9b76" stroke-width="3"/><path d="M48 29c6-5 18-5 24 0" fill="none" stroke="#90d7b9" stroke-width="3" stroke-linecap="round"/></svg><strong>Database</strong><small>Stores posts & comments</small></div>
-</div><div class="legend"><span><i class="swatch"></i>Request goes out</span><span><i class="swatch green"></i>Response comes back</span></div></div>
-<footer class="nav"><div class="dots" id="dots" aria-label="Choose a step"></div><div class="buttons"><button id="back" class="btn" type="button">← Back</button><button id="next" class="btn primary" type="button">Next step →</button></div></footer>
+<body><main>
+<section class="scene" aria-label="Interactive walkthrough of posting a photo and receiving a comment on a social media app">
+<header class="lesson-top"><div><h1>Your midnight masterpiece 🐺</h1><p class="subtitle">See how your post — and Mom’s comment — travel through the app.</p></div><div class="counter" id="counter">Step 1 of 11</div></header>
+<div class="network-scroll" id="network"></div>
+<div class="legend"><span><i></i>Request goes out</span><span><i class="return"></i>Response comes back</span></div>
+<div class="flow-action" aria-live="polite"><div class="coach"><div class="speaker"><span id="bubble-from"></span><span id="bubble-emoji" class="emoji"></span></div><div class="quote" id="bubble-text"></div></div><div class="explain"><strong id="step-title"></strong><p id="step-description"></p></div></div>
+<details class="technical" id="technical" hidden><summary><span id="payload-title"></span><span class="payload-type" id="payload-type"></span></summary><div class="payload-body"><p class="payload-note" id="payload-note"></p><pre class="payload-code"><code id="payload-code"></code></pre></div></details>
+<footer class="nav"><div class="dots" id="dots" aria-label="Choose a step"></div><div class="buttons"><button id="back" class="secondary" type="button">← Back</button><button id="next" class="primary" type="button">Next step →</button></div></footer>
 </section><p class="footnote">A simplified example of a social media app. Photos may be stored separately from the database; this diagram focuses on the main flow.</p>
+</main>
 <script>
-// Reusable model: change the step messages, descriptions, and node labels for the next EYARC example.
 const steps=[
-  {who:'You',message:'“The wolf doesn’t concern himself with the opinions of sheep.” Post. 🐺',emoji:'🌙',bubble:'frontend',from:'frontend',to:'frontend',direction:'send'},
-  {who:'Frontend → API',message:'“New post! One mysterious photo, one deeply profound quote, and a caption: Moving in silence lately.”',emoji:'📨',bubble:'fa',from:'frontend',to:'api',edge:'fa',direction:'send'},
-  {who:'API → Database',message:'“Save this masterpiece, please. The followers need to see it.”',emoji:'📸',bubble:'ad',from:'api',to:'database',edge:'ad',direction:'send'},
-  {who:'Database → API',message:'“Saved! This work of art now has a home.”',emoji:'✅',bubble:'ad',from:'database',to:'api',edge:'da',direction:'receive'},
-  {who:'API → Frontend',message:'“Your post is live. All 137 followers may now be inspired.”',emoji:'✨',bubble:'fa',from:'api',to:'frontend',edge:'af',direction:'receive'},
-  {who:'Your mom',message:'“Handsome boy! ❤️ Is that my jacket?”',emoji:'👩',bubble:'frontend',from:'frontend',to:'frontend',direction:'send'},
-  {who:'Frontend → API',message:'“Incoming comment! Mom has entered the chat.”',emoji:'💌',bubble:'fa',from:'frontend',to:'api',edge:'fa',direction:'send'},
-  {who:'API → Database',message:'“Add Mom’s comment beneath the wolf post.”',emoji:'🗃️',bubble:'ad',from:'api',to:'database',edge:'ad',direction:'send'},
-  {who:'Database → API',message:'“Comment saved. The family resemblance is undeniable.”',emoji:'✅',bubble:'ad',from:'database',to:'api',edge:'da',direction:'receive'},
-  {who:'API → Frontend',message:'“There’s a new comment on your post. You might want to sit down for this.”',emoji:'📬',bubble:'fa',from:'api',to:'frontend',edge:'af',direction:'receive'},
-  {who:'You',message:'“Mom. I was moving in silence.” 😭',emoji:'🐺',bubble:'frontend',from:'frontend',to:'frontend',direction:'receive'}
+  {title:"You create a post",description:"You select a photo, add your quote and caption, and tap Post.",who:'You',message:'“The wolf doesn’t concern himself with the opinions of sheep.” Post. 🐺',emoji:'🌙',bubble:'frontend',from:'frontend',to:'frontend',direction:'send'},
+  {title:"The frontend sends your post",description:"The app sends the photo reference, quote and caption to the API.",who:'Frontend → API',message:'“New post! One mysterious photo, one deeply profound quote, and a caption: Moving in silence lately.”',emoji:'📨',bubble:'fa',from:'frontend',to:'api',edge:'fa',direction:'send'},
+  {title:"The API saves the post",description:"The backend checks the request and sends a SQL INSERT query to the database.",who:'API → Database',message:'“Save this masterpiece, please. The followers need to see it.”',emoji:'📸',bubble:'ad',from:'api',to:'database',edge:'ad',direction:'send'},
+  {title:"The database confirms the save",description:"The database saves the post and returns its new ID to the backend.",who:'Database → API',message:'“Saved! This work of art now has a home.”',emoji:'✅',bubble:'ad',from:'database',to:'api',edge:'da',direction:'receive'},
+  {title:"Your post goes live",description:"The API confirms the save, and the frontend displays your published post.",who:'API → Frontend',message:'“Your post is live. All 137 followers may now be inspired.”',emoji:'✨',bubble:'fa',from:'api',to:'frontend',edge:'af',direction:'receive'},
+  {title:"Mom sees your post",description:"On her phone, Mom opens your post, types a comment and taps to submit it.",who:'Your mom',message:'“Handsome boy! ❤️ Is that my jacket?”',emoji:'👩',bubble:'frontend',from:'frontend',to:'frontend',direction:'send'},
+  {title:"The frontend sends the comment",description:"Mom’s app sends the comment and the post ID to the API.",who:'Frontend → API',message:'“Incoming comment! Mom has entered the chat.”',emoji:'💌',bubble:'fa',from:'frontend',to:'api',edge:'fa',direction:'send'},
+  {title:"The API saves the comment",description:"The backend uses a SQL INSERT query to save the comment under the correct post.",who:'API → Database',message:'“Add Mom’s comment beneath the wolf post.”',emoji:'🗃️',bubble:'ad',from:'api',to:'database',edge:'ad',direction:'send'},
+  {title:"The database confirms the comment",description:"The database saves the comment and returns its new ID to the backend.",who:'Database → API',message:'“Comment saved. The family resemblance is undeniable.”',emoji:'✅',bubble:'ad',from:'database',to:'api',edge:'da',direction:'receive'},
+  {title:"Your app gets the comment",description:"The backend makes the new comment available to your app, shown here as a simplified update.",who:'API → Frontend',message:'“There’s a new comment on your post. You might want to sit down for this.”',emoji:'📬',bubble:'fa',from:'api',to:'frontend',edge:'af',direction:'receive'},
+  {title:"Your comment section updates",description:"Your frontend displays Mom’s comment underneath your post. There goes the mysterious vibe.",who:'You',message:'“Mom. I was moving in silence.” 😭',emoji:'🐺',bubble:'frontend',from:'frontend',to:'frontend',direction:'receive'}
 ];
 let current=0;const $=id=>document.getElementById(id);
-function render(){const s=steps[current];$('counter').textContent=`Step ${current+1} of ${steps.length}`;$('bubble-step').textContent=current+1;$('bubble-from').textContent=s.who;$('bubble-text').textContent=s.message;$('bubble-emoji').textContent=s.emoji;$('bubble').className=`bubble show at-${s.bubble}${s.direction==='receive'?' response':''}`;['frontend','api','database','fa','af','ad','da'].forEach(id=>$(id).classList.remove('active'));$(s.from).classList.add('active');$(s.to).classList.add('active');if(s.edge)$(s.edge).classList.add('active');$('back').disabled=current===0;$('next').textContent=current===steps.length-1?'↺ Start over':'Next step →';$('dots').replaceChildren(...steps.map((_,i)=>{let b=document.createElement('button');b.className='dot'+(i===current?' current':i<current?' done':'');b.type='button';b.setAttribute('aria-label',`Step ${i+1}`);if(i===current)b.setAttribute('aria-current','step');b.addEventListener('click',()=>{current=i;render()});return b}))}
-$('back').addEventListener('click',()=>{current=Math.max(0,current-1);render()});$('next').addEventListener('click',()=>{current=(current+1)%steps.length;render()});render();
-</script>
-</body></html>
+const payloads={
+  "1": {
+    "type": "JSON",
+    "title": "View JSON request",
+    "note": "Example post data. The photo reference points to an image that has been uploaded separately.",
+    "code": "{\n  \"photoUrl\": \"/photos/midnight.jpg\",\n  \"quote\": \"The wolf doesn’t concern himself with the opinions of sheep.\",\n  \"caption\": \"Moving in silence lately.\"\n}"
+  },
+  "2": {
+    "type": "SQL",
+    "title": "View SQL query",
+    "note": "Example query to save the post and return its new ID.",
+    "code": "INSERT INTO posts (photo_url, quote, caption)\nVALUES (\n  '/photos/midnight.jpg',\n  'The wolf doesn’t concern himself with the opinions of sheep.',\n  'Moving in silence lately.'\n)\nRETURNING id;"
+  },
+  "3": {
+    "type": "JSON",
+    "title": "View query result",
+    "note": "Simplified JSON representation of the database result; the actual format depends on the database and its driver.",
+    "code": "[\n  {\n    \"id\": 42\n  }\n]"
+  },
+  "4": {
+    "type": "JSON",
+    "title": "View JSON response",
+    "note": "Example API response confirming that the new post was published.",
+    "code": "{\n  \"postId\": 42,\n  \"status\": \"published\"\n}"
+  },
+  "6": {
+    "type": "JSON",
+    "title": "View JSON request",
+    "note": "Example comment data. The post ID identifies where Mom’s comment belongs.",
+    "code": "{\n  \"postId\": 42,\n  \"comment\": \"Handsome boy! ❤️ Is that my jacket?\"\n}"
+  },
+  "7": {
+    "type": "SQL",
+    "title": "View SQL query",
+    "note": "Example query to add Mom’s comment to the original post.",
+    "code": "INSERT INTO comments (post_id, comment)\nVALUES (42, 'Handsome boy! ❤️ Is that my jacket?')\nRETURNING id;"
+  },
+  "8": {
+    "type": "JSON",
+    "title": "View query result",
+    "note": "Simplified JSON representation of the database result. The new comment has its own ID.",
+    "code": "[\n  {\n    \"id\": 81\n  }\n]"
+  },
+  "9": {
+    "type": "JSON",
+    "title": "View JSON update",
+    "note": "Example update received by your app. Real apps may use a separate request or notification to retrieve new comments.",
+    "code": "{\n  \"postId\": 42,\n  \"commentId\": 81,\n  \"author\": \"Mom\",\n  \"comment\": \"Handsome boy! ❤️ Is that my jacket?\"\n}"
+  }
+};
+
+function dataPacket(e){
+ const type=payloads[current].type;
+ const center=(e.x1+e.x2)/2, direction=Math.sign(e.x2-e.x1);
+ const from=e.x1+direction*32,to=e.x2-direction*32;
+ const animate=typeof matchMedia!=='function'||!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const fill=e.response?'#dff5e9':'#fff3b0',stroke=e.response?'#258565':'#a16b00',ink=e.response?'#185c48':'#705000';
+ const art=type==='JSON'
+ ? '<text x="0" y="4" text-anchor="middle" font-size="19" font-weight="850" font-family="ui-monospace,monospace" fill="'+ink+'">{ }</text>'
+ : type==='SQL'
+ ? '<path d="M-10 -12H4L11 -5V10H-10Z" fill="#fff" stroke="'+ink+'" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 -12V-5H11M-5 -2H6M-5 3H6" stroke="'+ink+'" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
+ : '<rect x="-12" y="-10" width="24" height="19" rx="2" fill="#fff" stroke="'+ink+'" stroke-width="1.5"/><path d="M-12 -4H12M-12 2H12M0 -10V9" stroke="'+ink+'" stroke-width="1.2"/>';
+ return `<g transform="translate(${center} ${e.y})" class="data-packet" aria-label="${type} data packet"><rect x="-27" y="-18" width="54" height="37" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/><g transform="translate(0 -3) scale(.85)">${art}</g><text x="0" y="15" text-anchor="middle" font-size="9" font-weight="850" letter-spacing=".5" fill="${ink}">${type}</text>${animate?`<animateTransform attributeName="transform" type="translate" from="${from} ${e.y}" to="${to} ${e.y}" dur="2.6s" repeatCount="indefinite"/>`:''}</g>`;
+}
+const edges=[{id:'fa',x1:158,x2:430,y:72,labels:['Send post','Send comment']},{id:'ad',x1:530,x2:807,y:72,labels:['Save post','Save comment']},{id:'da',x1:807,x2:530,y:151,labels:['Return result','Return result'],response:true},{id:'af',x1:430,x2:158,y:151,labels:['Confirm post','Deliver comment'],response:true}];
+const postPhoto = 'data:image/jpeg;base64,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';
+function phoneScreen(){
+ const mom=current>=5&&current<=8;
+ const loading=(current>=1&&current<=3)||(current>=6&&current<=8);
+ const commenting=current>=5;
+ const received=current>=9;
+ const motion=typeof matchMedia!=='function'||!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const state=current===0?'Post draft':current<=3?'Posting photo':current===4?'Post live':current===5?'Mom’s comment draft':current<=8?'Submitting comment':'New comment received';
+ const spinner=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="4.5" fill="none" stroke="#697182" stroke-width="1.7"/><path d="M0 -4.5 A4.5 4.5 0 0 1 4.5 0" fill="none" stroke="#ffe600" stroke-width="1.7" stroke-linecap="round">${motion?'<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur=".85s" repeatCount="indefinite"/>':''}</path></g>`;
+ const status=current===0?'Draft · Post':current<=3?'Posting…':current===4?'✓ Post live':current===5?'Draft comment':current<=8?'Submitting…':'✓ New comment';
+ const color=received||current===4?'#a4f0cb':loading?'#ffe600':'#d6dae5';
+ const photoH=commenting?34:52;
+ const photo=`<defs><clipPath id="post-photo-clip"><rect x="11" y="43" width="98" height="${photoH}" rx="4"/></clipPath></defs><image href="${postPhoto}" x="11" y="43" width="98" height="${photoH}" preserveAspectRatio="xMidYMid slice" clip-path="url(#post-photo-clip)"/>`;
+ const quote=commenting?'':`<rect x="11" y="60" width="98" height="35" fill="#0b1020" opacity=".65" clip-path="url(#post-photo-clip)"/><g text-anchor="middle" fill="#fff" font-size="6.5" font-weight="750"><text x="60" y="70">The wolf doesn’t concern</text><text x="60" y="78">himself with the opinions</text><text x="60" y="86">of sheep.</text></g>`;
+ const body=commenting
+  ? `<rect x="11" y="81" width="98" height="42" rx="4" fill="#2f3746" stroke="${received?'#608d77':'#515b6d'}" stroke-width=".6"/><text x="16" y="91" font-size="8.3" font-weight="800" fill="${received?'#a4f0cb':'#f5d26e'}">${received?'Mom': 'Your comment'}</text><g font-size="8" fill="#f4f5f7"><text x="16" y="101">Handsome boy! ♥</text><text x="16" y="111">Is that my jacket?</text></g>`
+  : '<g font-size="8.3" fill="#f2f4f8"><text x="12" y="106" font-weight="750">Moving in silence</text><text x="12" y="116">lately.</text></g>';
+ const header=mom?'MOM’S PHONE':'YOUR PHONE';
+ return `<g transform="translate(36 16)" aria-label="${state}"><title>${state}</title><rect width="120" height="151" rx="13" fill="#242936"/><rect x="6" y="10" width="108" height="130" rx="7" fill="#1b202b"/><rect x="45" y="4" width="30" height="3" rx="1.5" fill="#9da5b5"/><rect x="6" y="10" width="108" height="29" rx="7" fill="#343c50"/><path d="M6 33H114V39H6Z" fill="#343c50"/><circle cx="20" cy="24" r="8" fill="#ffe600"/><rect x="16" y="20" width="8" height="8" rx="2" stroke="#252936" stroke-width="1.1" fill="none"/><circle cx="20" cy="24" r="2" stroke="#252936" stroke-width="1.1" fill="none"/><text x="33" y="23" font-size="8.6" font-weight="800" fill="#fff">${header}</text><text x="33" y="32" font-size="7.4" fill="#d6dae5">Social app</text>${photo}${quote}${body}${loading?spinner(17,132):''}<text x="${loading?26:60}" y="135" text-anchor="${loading?'start':'middle'}" font-size="8.8" font-weight="750" fill="${color}">${status}</text><rect x="44" y="144" width="32" height="3" rx="1.5" fill="#aeb6c7"/></g>`;
+}
+function network(s){
+ const lines=edges.map((e,i)=>{
+  const phase=current>=5?1:0;
+  const active=s.edge===e.id,done=(current-(phase?5:0))>i+1;
+  const color=active?(e.response?'#258565':'#a16b00'):done?(e.response?'#258565':'#c5a94e'):'#a7adb7';
+  const mark='arrow-'+i;
+  return `<g><defs><marker id="${mark}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="${color}"/></marker></defs><path d="M${e.x1} ${e.y} H${e.x2}" stroke="${color}" stroke-width="${active?3.5:2}" fill="none" marker-end="url(#${mark})"/><text x="${(e.x1+e.x2)/2}" y="${e.y-25}" text-anchor="middle" fill="${color}" font-size="14" font-weight="650">${e.labels[phase]}</text>${active?dataPacket(e):''}</g>`;
+ }).join('');
+ const highlighting=k=>s.from===k||s.to===k;
+ const halo=(k,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${highlighting(k)?(s.direction==='receive'?'#dff5e9':'#fff0a5'):'#e8edf4'}"/>`;
+ return `<svg class="network" viewBox="0 0 960 227" role="img" aria-label="Frontend to API to database, with request arrows going right and response arrows returning left. Current step: ${current+1}.">
+ ${lines}
+ ${halo('frontend',96,93,61)}${phoneScreen()}
+ ${halo('api',480,93,61)}<g transform="translate(435 39)"><rect x="13" y="15" width="64" height="82" rx="9" fill="#293343"/>${[0,1,2].map(i=>`<rect x="21" y="${25+i*23}" width="48" height="17" rx="4" fill="#53647a"/><circle cx="29" cy="${33+i*23}" r="3" fill="#9be5bd"/><path d="M39 ${33+i*23}h21" stroke="#b5c6db" stroke-width="2"/>`).join('')}</g>
+ ${halo('database',865,93,61)}<g transform="translate(808 38)"><path d="M0 20V96C0 118 114 118 114 96V20" fill="#d6b84a" stroke="#987c22" stroke-width="1.5"/><ellipse cx="57" cy="20" rx="57" ry="20" fill="#fff0a1" stroke="#987c22" stroke-width="1.5"/><path d="M0 45C0 65 114 65 114 45 M0 70C0 90 114 90 114 70" fill="none" stroke="#987c22" stroke-width="2"/></g>
+ <g font-size="18" font-weight="800" fill="#252b36" text-anchor="middle"><text x="96" y="184">Frontend</text><text x="480" y="184">API</text><text x="865" y="184">Database</text></g><g font-size="12" fill="#626b79" text-anchor="middle"><text x="96" y="203">Instagram app</text><text x="480" y="203">Handles posts and comments</text><text x="865" y="203">Stores posts &amp; comments</text></g></svg>`;
+}
+function render(){
+ const s=steps[current];
+ $('counter').textContent=`Step ${current+1} of ${steps.length}`;
+ $('network').innerHTML=network(s);
+ $('bubble-from').textContent=s.who;$('bubble-text').textContent=s.message;$('bubble-emoji').textContent=s.emoji;$('step-title').textContent=s.title;$('step-description').textContent=s.description;
+ const payload=payloads[current];
+ $('technical').open=false;
+ $('technical').hidden=!payload;
+ if(payload){
+  $('payload-title').textContent=payload.title;
+  $('payload-type').textContent=payload.type;
+  $('payload-note').textContent=payload.note;
+  $('payload-code').textContent=payload.code;
+ }
+ $('back').disabled=current===0;$('next').textContent=current===steps.length-1?'↺ Start over':'Next step →';
+ $('dots').replaceChildren(...steps.map((_,i)=>{let b=document.createElement('button');b.className='dot'+(i===current?' current':i<current?' done':'');b.type='button';b.setAttribute('aria-label',`Step ${i+1}`);if(i===current)b.setAttribute('aria-current','step');b.addEventListener('click',()=>{current=i;render();$('dots').children[i].focus()});return b}));
+}
+$('back').addEventListener('click',()=>{current=Math.max(0,current-1);render()});
+$('next').addEventListener('click',()=>{current=(current+1)%steps.length;render()});
+render();
+</script></body></html>
